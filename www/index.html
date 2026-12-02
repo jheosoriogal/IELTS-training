@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="capacitor.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrenador IELTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un entrenador claro y alentador; instrucciones en español, contenido en inglés británico.
+   IDEA: el cuadernillo de examen: texto a la izquierda, hoja de respuestas numerada a la derecha.
+   PICTURE: la regla de bandas 1–9 con tu nivel por sección; luego, el ejercicio mismo.
+   COLOUR and TYPE: papel claro, verde azulado profundo, resaltador ámbar, coral para series; Lexend + Atkinson Hyperlegible.
+   LAYOUT: banda azul verdosa con título y menú debajo, contenido hasta 1100px, dos columnas que se apilan en el móvil. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f4,#0e1416);--paper:light-dark(#fff,#162023);--ink:light-dark(#142226,#e8f0f1);--mute:light-dark(#55666b,#9db0b4);
+--line:light-dark(#d9e1df,#26353a);--blue:light-dark(#0e6b78,#6fd0dc);--blued:light-dark(#0b4a55,#0c3840);--hl:#ffc857;--hls:light-dark(#fff0c9,#43381a);
+--red:light-dark(#c4362a,#ff8f82);--reds:light-dark(#fde6e3,#3d1916);--ok:light-dark(#0b7a63,#5fd3b5);--oks:light-dark(#dcf3ec,#12332b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:19px}
+p{margin:.3em 0 .8em}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--blued);color:#fff}
+header .wrap{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding-block:16px 12px}
+.brand{font:700 22px Lexend,sans-serif;align-self:flex-start;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.brand i{width:28px;height:28px;border-radius:50%;background:var(--hl);display:grid;place-items:center;color:#0b4a55;font-style:normal;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding-top:12px;border-top:1px solid #ffffff2e}
+nav a{flex:none;color:#dfe4ff;text-decoration:none;padding:9px 13px;border-radius:8px;font-size:15px}
+nav a:hover{background:#ffffff1c}nav a.on{background:#fff;color:#0b4a55;font-weight:700}
+main{padding-block:28px 60px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,26px);margin-bottom:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.two{display:grid;gap:18px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.btn{font:700 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:9px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--blue)}.btn:focus-visible,.opt:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.tile:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d1330)}
+.btn.hl{background:var(--hl);border-color:var(--hl);color:#1d1a05}
+.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:18px;height:18px;flex:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.mute{color:var(--mute)}.small{font-size:14px}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--hls);color:var(--ink);white-space:nowrap}
+mark{background:linear-gradient(transparent 35%,var(--hl) 35%,var(--hl) 88%,transparent 88%);color:inherit;padding:0 2px}
+/* ruler */
+.hero{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{text-align:center}.big b{display:inline-block;font:700 clamp(64px,10vw,96px)/1 Lexend,sans-serif;padding:6px 18px;background:linear-gradient(transparent 52%,var(--hl) 52%,var(--hl) 90%,transparent 90%)}
+.big span{display:block;margin-top:6px}
+.ruler{position:relative}
+.scale{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;font-size:13px;color:var(--mute)}
+.scale .ticks{display:flex;justify-content:space-between}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:12px;align-items:center;margin:12px 0}
+.row b{font-family:Lexend,sans-serif;font-size:15px}
+.track{position:relative;height:16px;border-radius:99px;background:light-dark(#ecebe4,#252938)}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--blue);transition:width .6s}
+.target{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--red)}
+.val{font:700 17px Lexend,sans-serif;text-align:right}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+/* activity */
+.bars{display:flex;align-items:flex-end;gap:5px;height:90px;margin-top:8px}
+.bars div{flex:1;background:var(--blue);border-radius:4px 4px 0 0;min-height:3px;opacity:.85}
+.bars div.z{background:var(--line)}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-family:Lexend,sans-serif;font-size:14px}
+td.n{text-align:right;white-space:nowrap}
+/* task cards */
+.task h3{margin-bottom:4px}.task .meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px}
+details ul{margin:.4em 0;padding-left:1.2em}
+/* practice */
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px}
+.ph h2{margin:0;flex:1}
+.clock{font:700 18px Lexend,sans-serif;padding:6px 14px;border-radius:10px;background:var(--paper);border:1px solid var(--line);white-space:nowrap}
+.clock.low{color:var(--red);border-color:var(--red)}
+.inst{font-weight:700}
+.passage{max-height:68vh;overflow:auto;padding-right:6px;font-size:17px}
+.passage p{margin:0 0 .9em}
+.pre{white-space:pre-wrap}
+.q{padding:14px 0;border-top:1px solid var(--line)}.q:first-child{border-top:0;padding-top:0}
+.qt{font-weight:700;margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:16px/1.4 "Atkinson Hyperlegible",sans-serif;cursor:pointer;min-height:44px}
+.bub{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-size:13px;font-weight:700}
+.opt.sel{border-color:var(--blue)}.opt.sel .bub{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d1330)}
+.opt.ok{border-color:var(--ok);background:var(--oks)}.opt.bad{border-color:var(--red);background:var(--reds)}
+.opt:disabled{cursor:default}
+.why{font-size:15px;padding:8px 12px;border-radius:8px;background:var(--hls);margin-top:8px}
+.ctext{font-size:19px;line-height:2.3}
+.ctext input{font:inherit;font-size:18px;border:0;border-bottom:2px solid var(--blue);background:light-dark(#eef1ff,#1f2540);color:var(--ink);padding:0 2px;margin:0 1px;border-radius:3px 3px 0 0;text-align:left}
+.ctext input.ok{border-color:var(--ok);background:var(--oks)}.ctext input.bad{border-color:var(--red);background:var(--reds)}
+.fix{color:var(--ok);font-weight:700;font-size:15px;margin-left:2px}
+.player{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:16px;border-radius:12px;background:light-dark(#eef1ff,#1c2238)}
+.wave{display:flex;gap:3px;align-items:center;height:28px}.wave i{width:4px;height:8px;background:var(--blue);border-radius:2px}
+.speaking .wave i{animation:w .9s infinite ease-in-out}.wave i:nth-child(2n){animation-delay:.2s}.wave i:nth-child(3n){animation-delay:.4s}
+@keyframes w{50%{height:26px}}
+@media(prefers-reduced-motion:reduce){.speaking .wave i{animation:none;height:18px}}
+select,input[type=date],input[type=number]{font:16px "Atkinson Hyperlegible",sans-serif;min-height:40px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+textarea{width:100%;min-height:220px;font:17px/1.6 "Atkinson Hyperlegible",sans-serif;padding:14px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border-radius:10px;border:1.5px dashed var(--line)}
+.tiles.ans{border-style:solid;border-color:var(--blue);background:light-dark(#f4f6ff,#191f36)}
+.tile{font:700 17px "Atkinson Hyperlegible",sans-serif;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:44px}
+.ctx{padding:12px 16px;border-left:4px solid var(--hl);background:var(--hls);border-radius:0 8px 8px 0;margin-bottom:14px}
+.post{padding:12px 14px;border-radius:10px;border:1px solid var(--line);margin:10px 0}.post b{display:block;font-family:Lexend,sans-serif;font-size:15px}
+.result{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 20px;border-radius:12px;background:var(--hls);margin-top:18px}
+.result b{font:700 26px Lexend,sans-serif}
+.fb h3{margin-top:16px}.fb ul{padding-left:1.2em}.fb .score{font:700 44px Lexend,sans-serif}
+.diff span{padding:1px 3px;border-radius:4px;margin-right:2px}.diff .h{background:var(--oks);color:var(--ok)}.diff .m{background:var(--reds);color:var(--red);text-decoration:line-through}
+.flash{min-height:220px;display:grid;place-items:center;text-align:center;cursor:pointer;border:2px solid var(--blue)}
+.flash .w{font:700 clamp(32px,6vw,48px) Lexend,sans-serif}
+.boxes{display:flex;gap:8px;flex-wrap:wrap}.boxes span{flex:1;min-width:70px;text-align:center;padding:8px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-size:14px}.boxes b{display:block;font:700 22px Lexend,sans-serif}
+.note{font-size:14px;color:var(--mute);padding:10px 14px;border-radius:10px;border:1px dashed var(--line);margin-bottom:16px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.mic.rec{background:var(--red);border-color:var(--red);color:#fff}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.steps i{width:28px;height:6px;border-radius:3px;background:var(--line)}.steps i.d{background:var(--blue)}.steps i.c{background:var(--hl)}
+.grp{margin-bottom:22px}.gh{font:700 13px Lexend,sans-serif;color:var(--blue);margin:0 0 2px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0 12px;font-size:15px;display:grid;gap:4px}.box b{display:inline-block;min-width:2.2em;color:var(--blue)}
+.mrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mrow select{min-width:120px}
+select.ok{border-color:var(--ok);background:var(--oks)}select.bad{border-color:var(--red);background:var(--reds)}
+.opts.tf{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.tf .opt{justify-content:center;font-weight:700;font-size:14px}
+.gaptext{line-height:2.4;font-size:17px}.gw{white-space:nowrap}.gw b{font:700 12px Lexend,sans-serif;color:var(--blue);margin-right:3px}
+.gw input{font:inherit;font-size:16px;width:9.5em;border:0;border-bottom:2px solid var(--blue);background:light-dark(#eaf5f6,#18303a);color:var(--ink);padding:2px 6px;border-radius:4px 4px 0 0}
+.gw input.ok{border-color:var(--ok);background:var(--oks)}.gw input.bad{border-color:var(--red);background:var(--reds)}
+.pl{display:inline-block;width:1.6em;color:var(--blue);font-family:Lexend,sans-serif}
+.chart{width:100%;height:auto;display:block;margin:8px 0}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cue{border:2px dashed var(--blue)}
+footer{font-size:13px;color:var(--mute);padding:24px 0 40px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:14px}.row{grid-template-columns:84px minmax(0,1fr) 38px}.scale{grid-template-columns:84px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#inicio"><i>9</i>Entrenador IELTS</a>
+<nav id="nav">
+<a href="#inicio">Inicio</a><a href="#hoy">Plan de hoy</a><a href="#reading">Reading</a><a href="#listening">Listening</a><a href="#writing">Writing</a><a href="#speaking">Speaking</a><a href="#vocabulario">Vocabulario</a><a href="#simulacro">Simulacro</a>
+</nav></div></header>
+<main><div class="wrap" id="view"></div></main>
+<footer><div class="wrap">Práctica basada en el formato del IELTS (Academic y General Training): Listening 30 min, Reading 60 min, Writing 60 min y Speaking 11–14 min; bandas de 0 a 9. Contenido original para entrenamiento: no es material oficial ni está afiliado a IELTS, British Council, IDP o Cambridge University Press & Assessment. Las bandas son estimaciones aproximadas.</div></footer>
+
+<script>
+{
+/* ===================== CONTENT BANK ===================== */
+const TF=(q,a,why)=>({q,a,why});
+const BANK={
+acad:[
+{title:"The Rise of Vertical Farming",paras:[
+"As the global population heads towards ten billion, agricultural experts are searching for ways to produce more food on less land. One proposal that has attracted considerable investment is vertical farming: the cultivation of crops in stacked layers inside buildings, often in the middle of cities. Instead of soil, most vertical farms use hydroponics, in which plant roots sit in nutrient-rich water, or aeroponics, in which roots hang in the air and are sprayed with a fine mist.",
+"Supporters highlight several advantages. Because conditions indoors are controlled, crops can be grown all year round, regardless of droughts, floods or frost. Pesticides are rarely needed, since insects find it difficult to enter sealed growing rooms. Water use can be reduced by up to 95 per cent compared with conventional fields, as moisture is captured and recycled. Furthermore, locating farms close to consumers shortens supply chains, so produce reaches supermarkets within hours rather than days.",
+"However, the technology has a significant weakness: energy. In an open field, sunlight is free. Indoors, it must be replaced with LED lighting, and the buildings must also be heated, cooled and ventilated. Electricity can account for a quarter or more of a vertical farm's operating costs. Several high-profile companies have gone bankrupt in recent years, unable to compete on price with traditional growers.",
+"The range of crops is also limited. Leafy greens such as lettuce, spinach and basil grow quickly and are compact, which makes them well suited to stacked shelves. Staple crops such as wheat, rice and maize, by contrast, require too much space and light to be grown profitably indoors. For this reason, critics argue that vertical farming will remain a niche activity rather than a solution to global hunger.",
+"Researchers are nevertheless optimistic that costs will fall. LED efficiency has improved dramatically over the past decade, and some farms now generate their own power from solar panels or use waste heat from nearby factories. Plant scientists are also breeding varieties specifically adapted to indoor conditions, such as dwarf fruit trees. Whether these innovations will be enough to make vertical farming mainstream remains to be seen."],
+groups:[
+{type:"match",instr:"The passage has five paragraphs, A–E. Choose the correct heading for each paragraph from the list of headings.",options:["The main obstacle to profitability","A description of the method","Reasons for future hope","The benefits of growing indoors","Government support for urban agriculture","Which plants are suitable","The history of hydroponics"],roman:true,qs:[{q:"Paragraph A",a:1},{q:"Paragraph B",a:3},{q:"Paragraph C",a:0},{q:"Paragraph D",a:5},{q:"Paragraph E",a:2}]},
+{type:"tfng",instr:"Do the following statements agree with the information in the passage? Choose TRUE, FALSE or NOT GIVEN.",qs:[
+TF("Vertical farms always use soil-free growing methods.","F","El texto dice «most vertical farms», no todas («always» lo contradice)."),
+TF("Insects rarely reach crops in sealed growing rooms.","T","«insects find it difficult to enter sealed growing rooms»."),
+TF("Vertical farms use more water than conventional farms.","F","Usan hasta 95 % menos agua."),
+TF("Most vertical farming companies are profitable.","NG","Solo dice que varias han quebrado; no informa sobre la mayoría."),
+TF("Japan funds research into dwarf fruit trees.","NG","No se menciona ningún país ni financiación.")]},
+{type:"gap",instr:"Complete the summary. Write NO MORE THAN TWO WORDS from the passage for each answer.",text:"Indoor farms must replace sunlight with {1}, and electricity may represent a {2} or more of operating costs. Lettuce is suitable because it is compact and grows quickly, whereas {3} such as wheat need too much space and light. Some farms reduce their costs by using {4} from nearby factories.",ans:[["LED lighting","LED lights","LEDs","LED"],["quarter"],["staple crops"],["waste heat"]]}]},
+{title:"Why We Procrastinate",paras:[
+"Almost everyone puts off unpleasant tasks from time to time, but for an estimated 20 per cent of adults, procrastination is a chronic habit that affects their careers, finances and health. For decades, the behaviour was regarded simply as a problem of time management: procrastinators, it was assumed, were lazy or poor at planning their schedules.",
+"A growing number of psychologists now offer a different explanation. In their view, procrastination is primarily a problem of emotion regulation. When a task makes us feel anxious, bored or insecure, avoiding it brings immediate relief. Unfortunately, this short-term mood repair comes at a long-term cost, as the task remains unfinished and stress builds up.",
+"Brain-imaging studies appear to support this view. In people who procrastinate frequently, the amygdala, a region associated with processing threats, tends to be larger, while connections between the amygdala and areas responsible for planning appear weaker. This may make such individuals more sensitive to the negative feelings that a task produces.",
+"One consequence of this research is that common advice may be ineffective. Telling a procrastinator to 'just get organised' ignores the emotional cause of the problem. Instead, interventions increasingly focus on self-compassion. In one study, students who forgave themselves for procrastinating before a first exam were less likely to delay studying for the next one.",
+"Practical strategies also target the moment of starting. Breaking a project into very small steps reduces the anxiety it creates, and committing to work for just five minutes often leads people to continue for far longer. Removing temptations, such as placing a phone in another room, makes the easier option less attractive."],
+groups:[
+{type:"mcq",instr:"Choose the correct letter, A, B, C or D.",qs:[
+{q:"According to paragraph A, procrastination was traditionally seen as",o:["a failure to manage time","an emotional disorder","a sign of intelligence","a result of poor health"],why:"«regarded simply as a problem of time management»."},
+{q:"What does the writer say about avoiding a difficult task?",o:["It improves mood briefly but creates more stress later.","It helps people plan their time better.","It has no effect on stress levels.","It is the best way to reduce anxiety."],why:"Alivio inmediato con costo a largo plazo."},
+{q:"The study in paragraph D found that students who forgave themselves",o:["delayed studying less before the next exam","obtained higher grades on the first exam","studied for longer hours every day","felt more anxious about future exams"],why:"«were less likely to delay studying for the next one»."}]},
+{type:"tfng",instr:"Do the following statements agree with the information in the passage? Choose TRUE, FALSE or NOT GIVEN.",qs:[
+TF("About one in five adults procrastinate chronically.","T","20 % = uno de cada cinco."),
+TF("Frequent procrastinators tend to have a smaller amygdala.","F","Tiende a ser más grande («larger»)."),
+TF("Self-compassion is increasingly used in interventions.","T","«interventions increasingly focus on self-compassion»."),
+TF("Working for five minutes is usually enough to finish a small task.","NG","El texto dice que suelen seguir trabajando, no que terminen.")]},
+{type:"gap",instr:"Complete the sentences. Write ONE WORD ONLY from the passage for each answer.",text:"The amygdala is a brain region linked to processing {1}.\nDividing a project into small steps lowers the {2} it causes.\nPutting a phone in another room helps by removing {3}.",ans:[["threats"],["anxiety"],["temptations","temptation"]]}]},
+{title:"Navigating by the Stars: Polynesian Voyagers",paras:[
+"Long before European sailors crossed the Pacific, Polynesian navigators were making voyages of thousands of kilometres between tiny islands. Between roughly 1000 and 1200 CE, they settled the last uninhabited regions of the Pacific, including Hawaii, Easter Island and New Zealand, forming a triangle that covers an area larger than Russia.",
+"Remarkably, they did so without compasses, maps or written instructions. Their knowledge was passed down orally from one generation to the next, often in the form of chants that described the positions of stars and the sequence of islands along a route.",
+"The stars were the navigators' most important guide. A navigator memorised the points on the horizon where dozens of stars rose and set, creating a mental 'star compass'. By keeping the canoe's bow pointed towards a particular rising star, and switching to the next one as the first climbed too high, a steady course could be maintained throughout the night.",
+"During the day, and when skies were cloudy, other signs were used. Experienced navigators could detect the direction of distant islands by observing how ocean swells were bent and reflected by land. Certain seabirds, which fly out to sea in the morning to feed and return to land at dusk, indicated that an island lay within a day's flight. Even the colour of the undersides of clouds could reveal the presence of a lagoon.",
+"For much of the twentieth century, some scholars doubted that such voyages had been deliberate, suggesting instead that islands were settled by canoes drifting accidentally. This theory was challenged in 1976, when a reconstructed voyaging canoe sailed from Hawaii to Tahiti using only traditional methods, a journey of more than 4,000 kilometres."],
+groups:[
+{type:"match",instr:"Which paragraph, A–E, contains the following information? You may use any letter more than once.",options:["A","B","C","D","E"],qs:[{q:"a test that challenged an earlier theory",a:4},{q:"the way knowledge was preserved without writing",a:1},{q:"natural signs used when stars could not be seen",a:3},{q:"the size of the area that was settled",a:0},{q:"a method for keeping direction at night",a:2}]},
+{type:"tfng",instr:"Do the following statements agree with the information in the passage? Choose TRUE, FALSE or NOT GIVEN.",qs:[
+TF("Polynesians reached New Zealand before Hawaii.","NG","El texto no dice en qué orden se poblaron."),
+TF("Navigators relied on written star charts.","F","«without… written instructions»; el conocimiento era oral."),
+TF("Some seabirds return to land in the evening.","T","«return to land at dusk»."),
+TF("The 1976 voyage used modern navigation equipment.","F","«using only traditional methods».")]},
+{type:"gap",instr:"Complete the sentences. Write ONE WORD ONLY from the passage for each answer.",text:"Navigators observed how ocean {1} were changed by land.\nThe colour under clouds could show that there was a {2} nearby.",ans:[["swells"],["lagoon"]]}]},
+{title:"Restoring Coral Reefs",paras:[
+"Coral reefs cover less than one per cent of the ocean floor, yet they support around a quarter of all marine species. They also protect coastlines from storms and provide food and income for hundreds of millions of people. Over the past few decades, however, reefs have suffered severe damage, and scientists estimate that the world has lost about half of its living coral since the 1950s.",
+"The main threat is rising sea temperature. When water becomes too warm, corals expel the tiny algae that live inside their tissues and provide them with most of their food. Without the algae, the corals turn white, a process known as bleaching. If temperatures return to normal quickly, corals can recover, but prolonged heat causes them to starve and die.",
+"In response, scientists and volunteers have developed methods to restore damaged reefs. The most common is coral gardening. Small fragments are cut from healthy corals and grown on underwater structures, often resembling trees made of plastic pipes. After six to twelve months, the fragments are large enough to be attached to the damaged reef.",
+"A newer approach, known as micro-fragmentation, takes advantage of a surprising discovery: when certain corals are cut into very small pieces, they grow far faster than normal, sometimes up to 25 times faster. This allows slow-growing species, which might otherwise take decades to reach maturity, to be restored within a few years.",
+"Some researchers are also attempting to breed 'super corals' that can tolerate higher temperatures, by selecting individuals that survived previous heatwaves. Critics warn, however, that restoration alone cannot save reefs. Projects so far have covered only small areas, and unless greenhouse gas emissions are reduced, rising temperatures will continue to destroy reefs faster than they can be rebuilt."],
+groups:[
+{type:"mcq",instr:"Choose the correct letter, A, B, C or D.",qs:[
+{q:"According to paragraph A, coral reefs",o:["support a large proportion of marine species","cover a large part of the ocean floor","have expanded since the 1950s","are mainly found in cold water"],why:"Albergan cerca de una cuarta parte de las especies marinas."},
+{q:"What causes bleaching?",o:["Corals lose the algae living in their tissues.","Algae grow too quickly on the coral.","Volunteers cut fragments from corals.","Storms break the coral apart."],why:"Los corales expulsan las algas y se vuelven blancos."},
+{q:"What is the main advantage of micro-fragmentation?",o:["It makes slow-growing corals grow much faster.","It requires no underwater structures.","It produces corals that tolerate heat.","It is cheaper than coral gardening."],why:"Crecen hasta 25 veces más rápido."}]},
+{type:"gap",instr:"Complete the summary. Write ONE WORD ONLY from the passage for each answer.",text:"In coral gardening, fragments are cut from {1} corals and grown on structures that often look like {2}. Researchers are also breeding corals that can survive higher temperatures. However, critics argue that unless greenhouse gas {3} are reduced, reefs will keep disappearing.",ans:[["healthy"],["trees"],["emissions"]]},
+{type:"tfng",instr:"Do the following statements agree with the information in the passage? Choose TRUE, FALSE or NOT GIVEN.",qs:[
+TF("About half of the world's living coral has been lost since the 1950s.","T","«lost about half of its living coral since the 1950s»."),
+TF("Corals always die after bleaching.","F","Pueden recuperarse si la temperatura vuelve rápido a lo normal."),
+TF("Micro-fragmentation was discovered by accident.","NG","Dice que fue un descubrimiento sorprendente, no accidental.")]}]}
+],
+gt:[
+{title:"Riverside Community Centre — Course Guide",text:"A  Beginners' Pottery\nTuesdays, 6–8 pm. No experience needed. All materials are included in the fee of £85 for eight weeks. Maximum of 10 students.\n\nB  Conversational Spanish\nMondays and Wednesdays, 7–8.30 pm. For learners who already know basic grammar. The course book (£20) is not included.\n\nC  Digital Photography\nSaturday mornings. Please bring your own camera; smartphones are not suitable. Includes two outdoor field trips.\n\nD  Healthy Cooking on a Budget\nThursday evenings. Learn to prepare meals for under £3 per portion. Ingredients provided. Please tell us about any food allergies when booking.\n\nE  Introduction to Computers\nWeekday mornings, 10–12. Designed for people over 60 with little or no computer experience. Free of charge, funded by the city council.",groups:[
+{type:"match",instr:"Look at the courses A–E. For which course are the following statements true? You may use any letter more than once.",options:["A","B","C","D","E"],qs:[{q:"It costs nothing to attend.",a:4},{q:"Participants must bring their own equipment.",a:2},{q:"It is not suitable for complete beginners.",a:1},{q:"It includes activities outside the centre.",a:2},{q:"Students are asked to give health information.",a:3},{q:"There is a limit on the number of students.",a:0}]}]},
+{title:"Staff Handbook: Annual Leave",text:"All full-time employees are entitled to 25 days of paid annual leave per year, in addition to public holidays. Part-time staff receive leave in proportion to the hours they work.\n\nRequests for leave must be submitted through the online HR portal at least four weeks in advance. Requests for more than ten consecutive working days require approval from a department director as well as your line manager.\n\nUp to five days of unused leave may be carried over into the following year, but these must be taken before the end of March. Any other unused leave will be lost. In exceptional circumstances, such as long-term illness, this rule may be relaxed.\n\nDuring the busy period from 1 to 20 December, leave will only be approved for urgent personal reasons.",groups:[
+{type:"tfng",instr:"Do the following statements agree with the information in the text? Choose TRUE, FALSE or NOT GIVEN.",qs:[
+TF("Part-time staff receive 25 days of annual leave.","F","Reciben días en proporción a sus horas."),
+TF("Leave requests must be made online.","T","«through the online HR portal»."),
+TF("A three-week holiday needs approval from a director.","T","Más de 10 días laborables consecutivos requieren a un director."),
+TF("Staff who are ill can carry over all their unused leave.","NG","Solo dice que la regla «may be relaxed»; no dice cuánto."),
+TF("Most employees take their leave in the summer.","NG","No se menciona.")]},
+{type:"gap",instr:"Complete the sentences. Write ONE WORD AND/OR A NUMBER for each answer.",text:"Requests must be made at least {1} weeks in advance.\nLeave carried over must be used by the end of {2}.",ans:[["four","4"],["March"]]}]},
+{title:"City Bike Share — How It Works",text:"1. Download the CityBike app and register with a credit or debit card.\n2. Choose a plan: Single ride (£2 for 30 minutes), Day pass (£8, unlimited 30-minute rides for 24 hours) or Annual membership (£90, unlimited 45-minute rides).\n3. Scan the QR code on any bike to unlock it.\n4. Return the bike to any docking station. Check that the green light comes on; otherwise the bike is not locked and you will continue to be charged.\n\nExtra charges: Rides longer than your plan's time limit cost £1 for each additional 15 minutes. A £150 fee applies if a bike is lost or stolen while in your care.\n\nElectric bikes are available at selected stations for an extra 50p per ride.",groups:[
+{type:"mcq",instr:"Choose the correct letter, A, B, C or D.",qs:[
+{q:"What is the time limit per ride for annual members?",o:["45 minutes","30 minutes","24 hours","15 minutes"],why:"Membresía anual: viajes ilimitados de 45 minutos."},
+{q:"How does a user know that a bike has been returned correctly?",o:["A green light comes on.","The app sends a message.","The QR code changes colour.","The station makes a sound."],why:"«Check that the green light comes on»."},
+{q:"A day-pass user rides for 60 minutes. How much extra will they pay?",o:["£2","£1","£0","£8"],why:"30 minutos extra = 2 × £1."}]},
+{type:"gap",instr:"Complete the sentences. Write ONE WORD AND/OR A NUMBER for each answer.",text:"Users must register with a credit or {1} card.\nElectric bikes cost an extra {2} per ride.",ans:[["debit"],["50p","50 p","50 pence"]]}]}
+],
+tfng:[
+{title:"Tea",text:"Tea is the second most consumed drink in the world after water. Although it originated in China, where it was first used as a medicine, it did not reach Europe until the seventeenth century, initially through Dutch traders. In Britain, tea was at first so expensive that it was kept in locked boxes. Its price fell sharply in the late eighteenth century, when the government drastically reduced the tax on it, and tea soon became the national drink.",groups:[{type:"tfng",instr:"Choose TRUE, FALSE or NOT GIVEN.",qs:[
+TF("Tea was originally consumed for health reasons in China.","T","Se usó primero como medicina."),
+TF("Tea first arrived in Europe through British merchants.","F","Llegó con comerciantes holandeses."),
+TF("In Britain, tea was once stored in locked containers.","T","«kept in locked boxes»."),
+TF("The price of tea rose in the late eighteenth century.","F","Bajó drásticamente."),
+TF("The British government grew tea in India to lower its price.","NG","No se menciona India ni cultivo.")]}]},
+{title:"Octopus Intelligence",text:"Octopuses are widely regarded as the most intelligent invertebrates. Unlike vertebrates, which have most of their neurons in the brain, an octopus has about two-thirds of its neurons in its eight arms, which can taste and touch independently. In laboratory experiments, octopuses have learned to open screw-top jars and to recognise individual human keepers. However, most species live for only one or two years, which limits the time they have to learn.",groups:[{type:"tfng",instr:"Choose TRUE, FALSE or NOT GIVEN.",qs:[
+TF("Octopuses are considered smarter than other invertebrates.","T","«the most intelligent invertebrates»."),
+TF("Most of an octopus's neurons are located in its brain.","F","Dos tercios están en los brazos."),
+TF("Octopus arms are able to taste.","T","«can taste and touch independently»."),
+TF("Octopuses learn to open jars faster than chimpanzees.","NG","No hay comparación con chimpancés."),
+TF("Some octopus species live for more than ten years.","NG","Solo dice que la mayoría vive 1–2 años.")]}]},
+{title:"Esperanto",text:"Esperanto is a constructed language created in 1887 by L. L. Zamenhof, an eye doctor living in what is now Poland. Zamenhof hoped that a neutral, easy-to-learn language would promote peace by helping people from different nations to communicate. Its grammar has no irregular verbs, and its vocabulary is drawn mainly from European languages. Although it never became an official language of any country, it is estimated that up to two million people can speak it today, and a small number have learned it as a native language from their parents.",groups:[{type:"tfng",instr:"Choose TRUE, FALSE or NOT GIVEN.",qs:[
+TF("Zamenhof worked as a language teacher.","F","Era oftalmólogo («eye doctor»)."),
+TF("Esperanto has no irregular verbs.","T","Lo dice explícitamente."),
+TF("Most Esperanto words come from Asian languages.","F","Vienen principalmente de lenguas europeas."),
+TF("Zamenhof spoke more than ten languages.","NG","No se menciona."),
+TF("Some people speak Esperanto as their first language.","T","Algunos lo aprendieron como lengua materna.")]}]},
+{title:"Teenagers and Sleep",text:"During adolescence, the body's internal clock shifts, so that teenagers naturally feel sleepy later at night and find it harder to wake early. Health experts recommend that teenagers get between eight and ten hours of sleep, yet surveys suggest that most get considerably less on school nights. Several school districts in the United States have delayed their start times. In one district, a later start was followed by improved attendance and fewer car accidents involving teenage drivers.",groups:[{type:"tfng",instr:"Choose TRUE, FALSE or NOT GIVEN.",qs:[
+TF("Teenagers' sleep patterns change for biological reasons.","T","El reloj interno cambia."),
+TF("Experts recommend at least ten hours of sleep for teenagers.","F","Recomiendan entre 8 y 10 horas."),
+TF("Most teenagers sleep less than recommended on school nights.","T","«most get considerably less»."),
+TF("All schools in the United States now start later.","F","Solo «several school districts»."),
+TF("Exam results improved after the later start time.","NG","Solo menciona asistencia y accidentes.")]}]},
+{title:"The Silk Road",text:"The Silk Road was not a single road but a network of trade routes linking China with the Mediterranean. It takes its name from Chinese silk, which was highly valued in Rome, but many other goods, including spices, glass and paper, were also traded. Ideas and religions travelled along the routes as well. Few merchants travelled the entire distance; instead, goods usually passed through the hands of many traders, with prices rising at each stage.",groups:[{type:"tfng",instr:"Choose TRUE, FALSE or NOT GIVEN.",qs:[
+TF("The Silk Road consisted of one main road.","F","Era una red de rutas."),
+TF("Silk was the only product traded on the route.","F","También especias, vidrio y papel."),
+TF("Religions spread along the trade routes.","T","«Ideas and religions travelled along the routes»."),
+TF("Most merchants travelled from China to the Mediterranean.","F","«Few merchants travelled the entire distance»."),
+TF("Glass was first invented in China.","NG","No se dice dónde se inventó.")]}]}
+],
+l1:[
+{title:"Booking a holiday cottage",lines:[
+{v:1,t:"Good morning, Seaview Holiday Cottages. How can I help you?"},
+{v:0,t:"Hi. I'd like to book a cottage for a week in August, please."},
+{v:1,t:"Certainly. Can I take your name first?"},
+{v:0,t:"Yes, it's Sarah Mitchell. That's M, I, T, C, H, E, L, L."},
+{v:1,t:"Thank you, Ms Mitchell. And which dates were you thinking of?"},
+{v:0,t:"We'd like to arrive on the fourteenth of August and leave on the twenty-first."},
+{v:1,t:"And how many people will be staying?"},
+{v:0,t:"Two adults and two children. Oh, and we'd like to bring our dog, if that's possible."},
+{v:1,t:"Pets are allowed in our Garden Cottage, but not in the Harbour Cottage. The Garden Cottage costs six hundred and fifty pounds for the week, plus a thirty-pound cleaning fee for pets."},
+{v:0,t:"That's fine. We'll take the Garden Cottage."},
+{v:1,t:"Great. Could I have a phone number?"},
+{v:0,t:"Sure. It's zero seven nine four six, three eight one, five zero two."},
+{v:1,t:"Thanks. We'll need a deposit of twenty per cent to confirm the booking. And may I ask how you heard about us?"},
+{v:0,t:"A friend recommended you, actually."},
+{v:1,t:"Wonderful. Check-in is from four p.m., and you'll collect the keys from the shop next to the post office."}],
+groups:[{type:"gap",instr:"Complete the form. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",text:"BOOKING FORM\nName: Sarah {1}\nArrival date: {2} August\nGuests: 2 adults, 2 children and a {3}\nCottage: the {4} Cottage\nPrice for the week: £{5}\nCleaning fee: £{6}\nPhone number: {7}\nDeposit: {8} per cent\nHeard about the company from: a {9}\nCollect keys from: the shop next to the {10}",ans:[["Mitchell"],["14","14th","fourteenth"],["dog"],["Garden"],["650"],["30","thirty"],["07946381502","07946 381 502"],["20","twenty"],["friend"],["post office"]]}]},
+{title:"Joining a leisure centre",lines:[
+{v:0,t:"Hello, Parkside Leisure Centre, Emma speaking."},
+{v:1,t:"Hi, I'm interested in becoming a member. Could you tell me about the options?"},
+{v:0,t:"Of course. We have three types of membership. Off-peak membership is twenty-five pounds a month, and you can use the centre on weekdays before four p.m. and at weekends."},
+{v:1,t:"I work during the day, so that wouldn't suit me."},
+{v:0,t:"Then you'd probably want the standard membership. That's thirty-eight pounds a month and gives you access at any time. The premium option, at fifty-two pounds, also includes unlimited fitness classes and use of the sauna."},
+{v:1,t:"I think standard is enough. Is there a joining fee?"},
+{v:0,t:"Normally it's forty pounds, but this month it's free if you sign up online."},
+{v:1,t:"Great. And what do I need to bring on my first visit?"},
+{v:0,t:"Just a photo for your membership card, and a towel. All new members also have a free induction session with a trainer, which takes about forty-five minutes."},
+{v:1,t:"Can I book that now?"},
+{v:0,t:"Yes. The next available slot is Thursday at six thirty in the evening."},
+{v:1,t:"Perfect. By the way, is there parking?"},
+{v:0,t:"Yes, there's a car park behind the building. It's free for members for up to three hours."}],
+groups:[{type:"gap",instr:"Complete the notes. Write ONE WORD AND/OR A NUMBER for each answer.",text:"PARKSIDE LEISURE CENTRE\nOff-peak: £25 a month; weekdays before {1} pm and weekends\nStandard: £{2} a month\nPremium: also includes fitness classes and the {3}\nJoining fee: usually £40, but free if you register {4}\nBring on first visit: a {5} and a towel\nInduction session lasts about {6} minutes\nInduction booked for {7} at 6.30 pm\nCar park: free for up to {8} hours",ans:[["4","four"],["38"],["sauna"],["online"],["photo","photograph"],["45","forty-five"],["Thursday"],["3","three"]]}]},
+{title:"Reporting a lost bag",lines:[
+{v:0,t:"Good afternoon, City Transport lost property office."},
+{v:1,t:"Hello. I left my bag on a bus this morning and I was wondering if anyone has handed it in."},
+{v:0,t:"I can check for you. What kind of bag is it?"},
+{v:1,t:"It's a black backpack, quite small, with a red stripe on the front."},
+{v:0,t:"And what was inside?"},
+{v:1,t:"My laptop, a notebook and a water bottle. Oh, and my glasses case."},
+{v:0,t:"Which bus were you on?"},
+{v:1,t:"The number forty-two, from the train station to the university. I got off at about ten past nine."},
+{v:0,t:"Nothing has come in yet, but I'll register it. Can I have your surname?"},
+{v:1,t:"It's Okafor. O, K, A, F, O, R."},
+{v:0,t:"And a contact email?"},
+{v:1,t:"daniel dot okafor at mailbox dot com."},
+{v:0,t:"Thank you. If it's found, you can collect it from our office on Bridge Street. Please bring some photo identification. Items are kept for two months."}],
+groups:[{type:"gap",instr:"Complete the form. Write ONE WORD AND/OR A NUMBER for each answer.",text:"LOST PROPERTY REPORT\nItem: small black backpack with a red {1} on the front\nContents: laptop, notebook, water bottle and {2} case\nBus number: {3}\nRoute: from the train station to the {4}\nTime got off: about 9.10 am\nSurname: {5}\nCollection point: office on {6} Street\nMust bring: photo {7}\nItems kept for: {8} months",ans:[["stripe"],["glasses"],["42","forty-two"],["university"],["Okafor"],["Bridge"],["identification","ID"],["two","2"]]}]}
+],
+l2:[
+{title:"Welcome talk at a science museum",lines:[
+{v:2,t:"Good morning, everyone, and welcome to the Hartley Science Museum. My name's Daniel, and I'll give you some information before you start exploring."},
+{v:2,t:"The building was originally a railway station, built in 1885, and it became a museum in 1962. It's spread over three floors and a basement. On the ground floor, you'll find the transport gallery, with our famous collection of steam engines. You'll also find the gift shop there, next to the main entrance."},
+{v:2,t:"The first floor is dedicated to space exploration, and that's where you can try our flight simulator. The simulator is very popular, so you'll need to book a time at the information desk. It isn't suitable for children under eight."},
+{v:2,t:"The second floor houses the medicine gallery, which reopened last month after renovation. The café is in the basement, next to the cloakroom."},
+{v:2,t:"Unfortunately, because of a private event, the rooftop garden is closed today. Finally, there's a live science show at two o'clock in the theatre on the first floor. It lasts about forty minutes and it's free, but seats are limited, so arrive early."}],
+groups:[
+{type:"mcq",instr:"Choose the correct letter, A, B, C or D.",qs:[
+{q:"The museum building was originally",o:["a railway station","a hospital","a factory","a school"],why:"Era una estación de tren construida en 1885."},
+{q:"Visitors who want to use the flight simulator must",o:["book at the information desk","be older than twelve","pay an extra fee","arrive before two o'clock"],why:"Hay que reservar en el mostrador de información."},
+{q:"Which area is closed today?",o:["the rooftop garden","the gift shop","the medicine gallery","the café"],why:"Cerrado por un evento privado."}]},
+{type:"match",instr:"Where can visitors find the following? Choose the correct location.",options:["Ground floor","First floor","Second floor","Basement"],qs:[{q:"the transport gallery",a:0},{q:"the medicine gallery",a:2},{q:"the café",a:3},{q:"the science show",a:1}]}]},
+{title:"Radio talk: the Greenway volunteer project",lines:[
+{v:2,t:"Hello and welcome to Community Matters. Today I'm going to tell you about the Greenway Project, a volunteer scheme that's been running in our town for five years."},
+{v:2,t:"The project started when a group of residents noticed that the old canal path had become overgrown and full of rubbish. Now, more than two hundred volunteers help to maintain the path and the surrounding woodland."},
+{v:2,t:"Volunteers can choose from several activities. The most popular is the litter pick, which meets every Saturday morning at the canal bridge. If you prefer something more physical, the conservation team cuts back plants and repairs fences on Wednesdays. For those interested in nature, there's a monthly bird survey. You don't need any previous knowledge, as training is provided. And this year we've started guided walks for local schools, which need volunteers who are comfortable speaking to groups of children."},
+{v:2,t:"All volunteers are given gloves and tools, but we do ask you to wear strong boots. Volunteers under sixteen must be accompanied by an adult. The easiest way to sign up is through our website, where you'll also find a calendar of events."}],
+groups:[
+{type:"mcq",instr:"Choose the correct letter, A, B, C or D.",qs:[
+{q:"Why did the Greenway Project start?",o:["A path had become neglected.","The council asked for help.","A school needed a nature area.","The canal had flooded."],why:"El camino estaba lleno de maleza y basura."},
+{q:"What must volunteers provide themselves?",o:["strong boots","gloves","tools","a uniform"],why:"Dan guantes y herramientas; piden botas resistentes."},
+{q:"What is the easiest way to join?",o:["through the website","by phone","at the canal bridge","at the town hall"],why:"«The easiest way to sign up is through our website»."}]},
+{type:"match",instr:"Which feature matches each activity? Choose the correct letter.",options:["no experience needed because training is given","involves physical work","takes place on Saturday mornings","requires confidence speaking to children"],qs:[{q:"Litter pick",a:2},{q:"Conservation team",a:1},{q:"Bird survey",a:0},{q:"School walks",a:3}]}]}
+],
+l3:[
+{title:"Students discuss a project on community gardens",lines:[
+{v:3,t:"So, Lucy and Tom, how is your project on community gardens going?"},
+{v:0,t:"Quite well, I think. We've visited four gardens and interviewed the organisers."},
+{v:1,t:"The interviews were really useful. We didn't expect so many people to say that mental health was the main benefit. We'd assumed it would be cheaper food."},
+{v:3,t:"That's an interesting finding. Did you collect any numbers to support it?"},
+{v:0,t:"Not yet. That's one of our concerns. We only have about twenty interviews, and we're not sure that's enough."},
+{v:3,t:"For a project of this length, twenty in-depth interviews is reasonable. But you could add a short questionnaire for garden members to give you some figures."},
+{v:1,t:"Good idea. We could hand it out at the harvest festival next month. Most members will be there."},
+{v:3,t:"Exactly. Now, what about the structure of your report?"},
+{v:0,t:"We were planning to describe each garden separately."},
+{v:3,t:"I'd suggest organising it by theme instead: benefits, challenges, funding and so on. Otherwise, you'll repeat yourselves."},
+{v:1,t:"That makes sense. The funding section might be short, though. Most gardens depend on small grants from the council."},
+{v:3,t:"Then explain why that's a risk. What happens if the grants stop? That would make a strong discussion point."},
+{v:0,t:"Okay. And the deadline is still the end of May?"},
+{v:3,t:"Yes, the thirty-first. But please send me a draft of the introduction by the tenth."}],
+groups:[{type:"mcq",instr:"Choose the correct letter, A, B, C or D.",qs:[
+{q:"What surprised the students in the interviews?",o:["People valued the gardens mainly for mental health.","Most people grew food to save money.","Organisers refused to be interviewed.","The gardens had very few members."],why:"Esperaban «cheaper food», pero mencionaron la salud mental."},
+{q:"What does the tutor suggest to obtain numerical data?",o:["a questionnaire for members","more in-depth interviews","visiting more gardens","contacting the council"],why:"«add a short questionnaire for garden members»."},
+{q:"How does the tutor want the report to be organised?",o:["by theme","by garden","by date of visit","by interviewee"],why:"«organising it by theme instead»."},
+{q:"What must the students send by the tenth?",o:["a draft of the introduction","the complete report","the questionnaire results","a list of gardens"],why:"«a draft of the introduction by the tenth»."},
+{q:"Why does the tutor mention grants stopping?",o:["to suggest a point for discussion","to warn that the project may be cancelled","to explain the deadline","to criticise the council"],why:"«That would make a strong discussion point»."}]}]},
+{title:"Planning a group presentation",lines:[
+{v:0,t:"Ben, we need to divide up the work for our presentation on plastic recycling."},
+{v:1,t:"Right, Ana. I could do the introduction, since I've already read most of the background articles."},
+{v:0,t:"Good. I'd like to do the section on the problems with recycling, especially contamination."},
+{v:1,t:"Fine. What about the case study of the recycling plant? We still haven't contacted them."},
+{v:0,t:"Maybe Kenji should do that. He lives near the plant, so it's easier for him to visit."},
+{v:1,t:"Good point. And Maria offered to design the slides. She's really good at that."},
+{v:0,t:"Great. Now, how long should it be? The guidelines say fifteen minutes, plus five minutes for questions."},
+{v:1,t:"Then we should practise it at least twice. How about Tuesday afternoon in the library?"},
+{v:0,t:"The group rooms are always full on Tuesdays. Let's try Wednesday morning instead."},
+{v:1,t:"Okay. One more thing: I think we should include a short video of the sorting process. Audiences remember visuals better."},
+{v:0,t:"As long as it's no more than a minute. Otherwise it takes too much time from our talk."}],
+groups:[
+{type:"match",instr:"Who will be responsible for each part of the presentation?",options:["Ana","Ben","Kenji","Maria"],qs:[{q:"the introduction",a:1},{q:"problems with recycling",a:0},{q:"the case study",a:2},{q:"the slides",a:3}]},
+{type:"mcq",instr:"Choose the correct letter, A, B, C or D.",qs:[
+{q:"How long will the presentation last in total, including questions?",o:["20 minutes","15 minutes","5 minutes","25 minutes"],why:"15 minutos + 5 de preguntas."},
+{q:"When will they practise?",o:["Wednesday morning","Tuesday afternoon","Tuesday morning","Wednesday afternoon"],why:"Cambian a miércoles por la mañana."},
+{q:"What does Ana say about the video?",o:["It must be short.","It is unnecessary.","It should show the plant manager.","Ben should make it."],why:"«no more than a minute»."}]}]}
+],
+l4:[
+{title:"Lecture: light pollution",lines:[
+{v:3,t:"Good afternoon. Today's lecture is about light pollution: the excessive or poorly directed artificial light that brightens the night sky. It's a relatively recent problem. A century ago, most people could see the Milky Way from their homes. Today, it's estimated that around eighty per cent of the world's population lives under skies that are significantly polluted by light."},
+{v:3,t:"Let's start with wildlife. Many animals rely on natural light cycles. Sea turtles are a well-known example. Hatchlings find the ocean by moving towards the brightest horizon, which is normally the sea reflecting moonlight. Near brightly lit beaches, however, they crawl inland instead, where many die. Migrating birds are also affected. They often navigate using the stars, and they can become disoriented by illuminated buildings, sometimes colliding with them."},
+{v:3,t:"Light pollution also has consequences for human health. Our bodies produce a hormone called melatonin, which regulates sleep, mainly in darkness. Exposure to artificial light at night, especially blue light, reduces melatonin production. Some studies have linked this to sleep disorders, although more research is needed."},
+{v:3,t:"So what can be done? Unlike many forms of pollution, this one is easy to reverse: once a light is switched off, the pollution disappears. Simple measures include using shields that direct light downwards, choosing warmer colours rather than bright white, and installing motion sensors so that lights are only on when needed. Several towns that have adopted such rules have reduced their energy bills by as much as a third."}],
+groups:[{type:"gap",instr:"Complete the notes. Write ONE WORD AND/OR A NUMBER for each answer.",text:"LIGHT POLLUTION\n• About {1} per cent of people live under light-polluted skies\nWildlife\n• Turtle hatchlings move towards the brightest {2}\n• Birds use the {3} to navigate and may hit lit buildings\nHuman health\n• Artificial light reduces production of {4}, which controls sleep\n• {5} light has the strongest effect\nSolutions\n• Use {6} to direct light downwards\n• Choose warmer colours\n• Install motion {7}\n• Some towns cut energy bills by up to a {8}",ans:[["80","eighty"],["horizon"],["stars"],["melatonin"],["blue"],["shields"],["sensors"],["third"]]}]},
+{title:"Lecture: the history of the bicycle",lines:[
+{v:3,t:"Today I'm going to talk about the history of the bicycle, an invention that changed transport, society and even fashion. The earliest ancestor of the bicycle appeared in Germany in 1817. Known as the running machine, it had two wheels but no pedals: riders pushed themselves along with their feet."},
+{v:3,t:"Pedals arrived in the 1860s, in France, but they were attached directly to the front wheel. To travel faster, manufacturers made the front wheel larger and larger, which led to the famous high-wheeler. It was fast, but also dangerous: riders sat high above the ground and frequently fell forwards over the handlebars."},
+{v:3,t:"The real breakthrough came in the 1880s with the so-called safety bicycle. It had two wheels of equal size and a chain that transferred power to the rear wheel. Soon afterwards, air-filled rubber tyres made riding far more comfortable, and cycling became enormously popular."},
+{v:3,t:"The social impact was significant. For the first time, ordinary workers had cheap, independent transport, which allowed them to live further from the factories where they worked. The bicycle was also important for women's independence, and the need for practical cycling clothes contributed to changes in women's fashion."}],
+groups:[{type:"gap",instr:"Complete the notes. Write ONE WORD AND/OR A NUMBER for each answer.",text:"THE BICYCLE\nRunning machine: appeared in {1} in 1817; had no {2}\nHigh-wheeler: riders often fell over the {3}\nSafety bicycle (1880s): wheels of equal size; a {4} drove the rear wheel\nAir-filled {5} improved comfort\nWorkers could live further from {6}\nCycling influenced women's {7}",ans:[["Germany"],["pedals"],["handlebars"],["chain"],["tyres","tires"],["factories"],["fashion","clothes","clothing"]]}]}
+],
+task1a:[
+{kind:"bar",title:"Households with internet access",unit:"%",prompt:"The chart below shows the percentage of households with internet access in four countries in 2005, 2015 and 2025.",cats:["Brazil","Germany","India","Japan"],series:[{name:"2005",vals:[13,62,2,57]},{name:"2015",vals:[51,90,15,83]},{name:"2025",vals:[84,96,62,93]}]},
+{kind:"line",title:"Average monthly rainfall",unit:"mm",prompt:"The graph below shows the average monthly rainfall in two cities, Northport and Sunvale.",cats:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],series:[{name:"Northport",vals:[80,65,60,55,50,45,40,45,60,85,95,90]},{name:"Sunvale",vals:[5,8,15,40,90,160,210,190,120,45,12,6]}]},
+{kind:"pie",title:"Household energy use",unit:"%",prompt:"The pie charts below show how energy was used in a typical household in one country in 1990 and 2020.",cats:["Space heating","Water heating","Lighting","Appliances","Cooking"],series:[{name:"1990",vals:[52,20,10,12,6]},{name:"2020",vals:[38,18,4,30,10]}]},
+{kind:"table",title:"International students by field of study (thousands)",unit:"thousand",prompt:"The table below shows the number of international students in five fields of study at universities in one country in 2010 and 2020.",cats:["Business","Engineering","Medicine","Arts","Computer Science"],series:[{name:"2010",vals:[45,30,12,20,18]},{name:"2020",vals:[62,48,15,14,55]}]},
+{kind:"bar",title:"How commuters travel to work",unit:"%",prompt:"The chart below shows the methods of transport used by commuters in one city in 2000 and 2020.",cats:["Car","Bus","Train","Bicycle","Walking"],series:[{name:"2000",vals:[55,20,12,5,8]},{name:"2020",vals:[38,18,20,14,10]}]}
+],
+task1g:[
+{tone:"formal",situation:"You recently stayed at a hotel and left a personal item in your room. Write a letter to the hotel manager.",bullets:["give details of your stay","describe the item you left behind","explain what you would like the manager to do"],open:"Dear Sir or Madam,"},
+{tone:"informal",situation:"A friend is thinking about moving to the city where you live and has asked for your advice. Write a letter to your friend.",bullets:["say whether you think moving is a good idea","recommend an area to live in","suggest how they could find work"],open:"Dear …,"},
+{tone:"semi-formal",situation:"Your neighbours have been parking their car in front of your garage, so you cannot get your car out. Write a letter to your neighbours.",bullets:["explain the problem","describe how it has affected you","suggest a solution"],open:"Dear Mr and Mrs …,"},
+{tone:"formal",situation:"You would like to take a short course to improve your work skills. Write a letter to your manager.",bullets:["describe the course","explain how it would benefit the company","ask for time off or financial support"],open:"Dear Mr/Ms …,"}
+],
+task2:[
+{type:"Opinion",prompt:"Some people believe that university education should be free for all students. To what extent do you agree or disagree?"},
+{type:"Discussion",prompt:"Some people think that children should start learning a foreign language at primary school, while others believe they should wait until secondary school. Discuss both views and give your own opinion."},
+{type:"Problem–solution",prompt:"In many cities, traffic congestion is becoming a serious problem. What are the causes of this problem, and what measures could be taken to solve it?"},
+{type:"Advantages–disadvantages",prompt:"More and more people are working from home rather than in an office. Do the advantages of this development outweigh the disadvantages?"},
+{type:"Two-part question",prompt:"Many young people today spend several hours a day on social media. Why is this the case? Is this a positive or negative development?"},
+{type:"Opinion",prompt:"Governments should spend more money on public transport than on building new roads. To what extent do you agree or disagree?"},
+{type:"Discussion",prompt:"Some people believe that the best way to protect the environment is through government laws, while others think that individuals should take responsibility. Discuss both views and give your own opinion."},
+{type:"Opinion",prompt:"Food grown locally is always better than imported food. To what extent do you agree or disagree?"}
+],
+sp1:[
+{topic:"Work or studies",qs:["Do you work or are you a student?","What do you like most about your job or your studies?","Is there anything you would like to change about it?","What did you want to be when you were a child?"]},
+{topic:"Hometown",qs:["Where is your hometown?","What do you like about living there?","Has your hometown changed much in recent years?","Would you like to live there in the future? Why or why not?"]},
+{topic:"Free time",qs:["What do you usually do in your free time?","Do you prefer spending free time alone or with other people?","Have your hobbies changed since you were a child?","Is there a new hobby you would like to try?"]},
+{topic:"Food",qs:["What kind of food do you like?","Do you often cook at home?","Is there any food you didn't like as a child but enjoy now?","Do people in your country eat out often?"]},
+{topic:"Weather",qs:["What's the weather like where you live?","What kind of weather do you like best?","Does the weather affect your mood?","Do you check the weather forecast often?"]},
+{topic:"Mobile phones",qs:["How often do you use your mobile phone?","What do you mainly use it for?","Could you live without your phone for a week?","Do you think children should have mobile phones?"]}
+],
+sp2:[
+{topic:"Describe a place you enjoy visiting.",bullets:["where it is","how often you go there","what you do there"],last:"and explain why you enjoy visiting this place."},
+{topic:"Describe a person who has influenced you.",bullets:["who this person is","how you know them","what they have done"],last:"and explain how this person has influenced you."},
+{topic:"Describe a skill you would like to learn.",bullets:["what the skill is","why you want to learn it","how you would learn it"],last:"and explain how this skill would help you."},
+{topic:"Describe a memorable journey you have taken.",bullets:["where you went","who you went with","what happened during the journey"],last:"and explain why it was memorable."},
+{topic:"Describe a book or film you enjoyed.",bullets:["what it was","when you read or watched it","what it was about"],last:"and explain why you enjoyed it."},
+{topic:"Describe a time when you helped someone.",bullets:["who you helped","how you helped them","why they needed help"],last:"and explain how you felt about it."},
+{topic:"Describe an important decision you made.",bullets:["what the decision was","when you made it","how you made it"],last:"and explain why it was important."},
+{topic:"Describe a piece of technology you use often.",bullets:["what it is","how often you use it","what you use it for"],last:"and explain why it is important to you."}
+],
+sp3:[
+{topic:"Travel and tourism",qs:["Why do you think people enjoy visiting new places?","How has tourism changed in your country in recent years?","What are the negative effects of tourism on local communities?","Do you think people will travel more or less in the future? Why?"]},
+{topic:"Role models",qs:["What kinds of people do young people admire today?","Do you think celebrities are good role models?","How important are parents as role models compared with teachers?","Has the influence of social media changed who people admire?"]},
+{topic:"Learning and skills",qs:["What skills do you think are most important for young people today?","Is it better to learn a skill from a teacher or by yourself?","Why do some adults find it difficult to learn new things?","How might technology change the way people learn in the future?"]},
+{topic:"Books and films",qs:["Why do you think some people prefer films to books?","Should schools encourage children to read more fiction?","How has the way people watch films changed?","Do you think films can teach people about history?"]},
+{topic:"Helping others",qs:["Why do some people volunteer to help others?","Should schools require students to do community service?","Who is responsible for helping people in need: governments or individuals?","Do people help their neighbours less than in the past?"]},
+{topic:"Technology and society",qs:["What are the biggest benefits of technology in daily life?","Do you think people rely too much on technology?","How has technology changed the way people communicate?","Should there be limits on how much time children spend on screens?"]}
+]};
+
+const VOCAB=[["abundant","adj.","existing in large quantities","abundante"],["accumulate","v.","to gather or collect over time","acumular"],["adequate","adj.","enough for a purpose","adecuado, suficiente"],["advocate","v.","to publicly support","defender, abogar por"],["allocate","v.","to distribute for a purpose","asignar"],["ambiguous","adj.","having more than one meaning","ambiguo"],["anticipate","v.","to expect or predict","prever, anticipar"],["arbitrary","adj.","based on chance, not reason","arbitrario"],["assess","v.","to evaluate","evaluar"],["attribute","v.","to say something is caused by","atribuir"],["coherent","adj.","logical and consistent","coherente"],["compile","v.","to collect into one list or work","recopilar"],["comprise","v.","to consist of","constar de, comprender"],["consequence","n.","a result of an action","consecuencia"],["constrain","v.","to limit or restrict","restringir"],["contradict","v.","to say the opposite of","contradecir"],["crucial","adj.","extremely important","crucial"],["decline","v.","to decrease","disminuir, decaer"],["deduce","v.","to reach a conclusion by reasoning","deducir"],["deplete","v.","to use up a supply","agotar"],["derive","v.","to obtain from a source","derivar, obtener"],["diminish","v.","to become smaller","disminuir"],["disperse","v.","to spread over a wide area","dispersar"],["distinct","adj.","clearly different","distinto, claro"],["diverse","adj.","showing variety","diverso"],["enhance","v.","to improve","mejorar, realzar"],["erode","v.","to wear away gradually","erosionar"],["evident","adj.","clearly seen or understood","evidente"],["exceed","v.","to go beyond","exceder, superar"],["facilitate","v.","to make easier","facilitar"],["fluctuate","v.","to rise and fall irregularly","fluctuar"],["hypothesis","n.","a proposed explanation to test","hipótesis"],["implement","v.","to put into action","implementar"],["inevitable","adj.","certain to happen","inevitable"],["infer","v.","to conclude from evidence","inferir"],["inhibit","v.","to slow or prevent","inhibir"],["integrate","v.","to combine into a whole","integrar"],["mitigate","v.","to make less severe","mitigar"],["notion","n.","an idea or belief","noción"],["offset","v.","to balance or compensate","compensar"],["plausible","adj.","seeming reasonable","verosímil, plausible"],["predominant","adj.","most common or strongest","predominante"],["preliminary","adj.","coming before the main part","preliminar"],["prevalent","adj.","widespread","extendido, común"],["reluctant","adj.","unwilling","reacio"],["scarce","adj.","not enough; rare","escaso"],["subsequent","adj.","coming after","posterior"],["sustain","v.","to keep going; support","sostener, mantener"],["undermine","v.","to weaken gradually","socavar, debilitar"],["viable","adj.","able to work successfully","viable"],["vulnerable","adj.","easily harmed","vulnerable"],["yield","n.","the amount produced","rendimiento, cosecha"]];
+
+const VOCAB_EXTRA=[["acquire","v.","to get or obtain","adquirir"],["adjacent","adj.","next to","adyacente, contiguo"],["albeit","conj.","although","aunque"],["analogous","adj.","similar in some way","análogo"],["apparent","adj.","seeming; easy to see","aparente, evidente"],["approximate","adj.","close but not exact","aproximado"],["capacity","n.","ability or maximum amount","capacidad"],["cease","v.","to stop","cesar"],["coincide","v.","to happen at the same time","coincidir"],["commodity","n.","a product that is bought and sold","materia prima, mercancía"],["compensate","v.","to make up for","compensar"],["comprehensive","adj.","including everything","exhaustivo, integral"],["conceive","v.","to form an idea","concebir"],["concurrent","adj.","happening at the same time","simultáneo"],["contemporary","adj.","belonging to the present time","contemporáneo"],["controversy","n.","public disagreement","controversia"],["conversely","adv.","in the opposite way","a la inversa"],["deteriorate","v.","to become worse","deteriorarse"],["deviate","v.","to move away from a norm","desviarse"],["dominant","adj.","most powerful or common","dominante"],["eliminate","v.","to remove completely","eliminar"],["emerge","v.","to appear; come out","surgir"],["empirical","adj.","based on observation","empírico"],["encounter","v.","to meet unexpectedly","encontrarse con"],["enormous","adj.","very large","enorme"],["equivalent","adj.","equal in value","equivalente"],["explicit","adj.","clearly stated","explícito"],["exploit","v.","to use fully; take advantage of","explotar, aprovechar"],["feasible","adj.","possible to do","factible"],["fundamental","adj.","basic and important","fundamental"],["hence","adv.","for this reason","por lo tanto"],["impose","v.","to force on someone","imponer"],["incentive","n.","something that encourages action","incentivo"],["inherent","adj.","existing as a natural part","inherente"],["intrinsic","adj.","belonging naturally","intrínseco"],["likewise","adv.","in the same way","asimismo"],["modify","v.","to change slightly","modificar"],["nevertheless","adv.","in spite of that","sin embargo"],["obtain","v.","to get","obtener"],["paradigm","n.","a model or pattern","paradigma"],["phenomenon","n.","an observable event","fenómeno"],["precede","v.","to come before","preceder"],["presume","v.","to suppose","suponer"],["prohibit","v.","to forbid","prohibir"],["rigid","adj.","stiff; not flexible","rígido"],["simulate","v.","to imitate","simular"],["substantial","adj.","large in amount","sustancial, considerable"],["supplement","v.","to add to","complementar"],["thereby","adv.","as a result of that","de ese modo"],["trigger","v.","to cause to start","desencadenar"]];
+
+if(typeof EXTRA!=="undefined")for(const k in EXTRA)BANK[k]=BANK[k].concat(EXTRA[k]);
+if(typeof VOCAB_EXTRA!=="undefined")VOCAB.push(...VOCAB_EXTRA);
+
+/* ===================== TASKS ===================== */
+const SECS={
+listening:{name:"Listening",time:"30 min",items:"40 preguntas · 4 partes",desc:"Cuatro grabaciones de dificultad creciente: una conversación cotidiana, un monólogo cotidiano, una conversación académica y una clase. Las escuchas una sola vez y puedes leer las preguntas mientras escuchas.",tasks:["l1","l2","l3","l4"]},
+reading:{name:"Reading",time:"60 min",items:"40 preguntas · 3 textos",desc:"Academic: tres textos largos de libros, revistas y periódicos. General Training: textos de la vida diaria y del trabajo, y un texto general más largo. Sin tiempo extra para pasar respuestas.",tasks:["acad","gt","tfng"]},
+writing:{name:"Writing",time:"60 min",items:"2 tareas",desc:"Task 1 (20 min, 150+ palabras): describir una gráfica (Academic) o escribir una carta (General Training). Task 2 (40 min, 250+ palabras): un ensayo. La Task 2 vale el doble.",tasks:["task1a","task1g","task2"]},
+speaking:{name:"Speaking",time:"11–14 min",items:"3 partes",desc:"Parte 1: preguntas sobre temas conocidos. Parte 2: hablas 1–2 minutos sobre una tarjeta, con 1 minuto para preparar. Parte 3: discusión más abstracta sobre el tema de la Parte 2.",tasks:["sp1","sp2","sp3"]}};
+const TASKS={
+l1:{sec:"listening",name:"Part 1 · Everyday conversation",es:"Conversación cotidiana: completar formularios y notas con datos (nombres, números, fechas).",tips:["Lee el formulario antes de que empiece el audio y predice qué tipo de dato falta (número, nombre, lugar).","Los nombres se deletrean: escribe letra por letra.","Atento a las correcciones: «Actually, it's…» cambia la respuesta.","Respeta el límite de palabras: una palabra de más es respuesta incorrecta."]},
+l2:{sec:"listening",name:"Part 2 · Everyday monologue",es:"Una persona habla sobre un lugar, servicio o evento: opción múltiple y emparejar.",tips:["Subraya palabras clave en las preguntas; el audio usará sinónimos.","Las opciones incorrectas suelen mencionarse también: escucha hasta el final de cada idea.","En mapas y planos, ubícate primero con la entrada o el punto de partida."]},
+l3:{sec:"listening",name:"Part 3 · Academic discussion",es:"Dos a cuatro personas (estudiantes y tutor) discuten un proyecto o tarea.",tips:["Identifica quién dice qué: las preguntas de emparejar dependen de ello.","Fíjate en acuerdos y desacuerdos: «That makes sense», «I'm not sure».","Las sugerencias del tutor casi siempre se preguntan."]},
+l4:{sec:"listening",name:"Part 4 · Academic lecture",es:"Clase o charla académica sin pausas: completar notas.",tips:["Usa los títulos de las notas para seguir la estructura de la clase.","Las respuestas aparecen en el mismo orden que las preguntas.","Revisa ortografía y plurales: cuentan."]},
+acad:{sec:"reading",mod:"academic",name:"Academic passage",es:"Texto académico con preguntas mixtas: encabezados, TRUE/FALSE/NOT GIVEN, opción múltiple y completar resúmenes.",tips:["Encabezados: lee el párrafo completo y busca la idea general, no una palabra suelta.","TRUE/FALSE/NOT GIVEN: FALSE contradice el texto; NOT GIVEN es que el texto no lo dice.","Resúmenes: copia las palabras exactas del texto y respeta el límite.","Calcula unos 20 minutos por texto."]},
+gt:{sec:"reading",mod:"general",name:"General Training texts",es:"Textos cotidianos y laborales: avisos, anuncios, manuales de empleados.",tips:["Escanea buscando números, días y nombres.","En emparejar, puedes usar una letra más de una vez.","Lee con cuidado las condiciones: «only», «except», «up to»."]},
+tfng:{sec:"reading",name:"Drill · True / False / Not Given",es:"Práctica intensiva del tipo de pregunta más difícil del Reading.",tips:["Pregúntate: ¿el texto dice lo mismo (TRUE), lo contrario (FALSE) o no lo dice (NOT GIVEN)?","Cuidado con palabras absolutas: «always», «all», «only».","No uses tu conocimiento general: solo cuenta el texto."]},
+task1a:{sec:"writing",mod:"academic",name:"Task 1 · Academic report",es:"Describe una gráfica, tabla o diagrama en 150+ palabras (20 min).",tips:["Párrafo 1: parafrasea el enunciado. Párrafo 2: overview con las 2–3 tendencias principales (sin cifras).","Luego dos párrafos de detalle con cifras comparadas.","No des opiniones ni causas.","Varía el vocabulario: rose, increased, climbed; a sharp/slight/steady rise."]},
+task1g:{sec:"writing",mod:"general",name:"Task 1 · General Training letter",es:"Escribe una carta de 150+ palabras que cubra tres puntos (20 min).",tips:["Identifica el tono: formal (desconocido), semiformal o informal (amigo).","Un párrafo por cada punto del enunciado.","Abre y cierra según el tono: «Yours faithfully» / «Best wishes»."]},
+task2:{sec:"writing",name:"Task 2 · Essay",es:"Ensayo de 250+ palabras sobre un tema general (40 min). Vale el doble que la Task 1.",tips:["Responde EXACTAMENTE lo que pide la pregunta (todas sus partes).","Estructura: introducción con postura, 2 párrafos de desarrollo, conclusión.","Cada párrafo: idea principal + explicación + ejemplo.","Planifica 5 minutos y revisa 3."]},
+sp1:{sec:"speaking",name:"Part 1 · Introduction and interview",es:"Preguntas cortas sobre ti y temas conocidos (unos 30 s por respuesta).",tips:["Responde y amplía con una razón o ejemplo; evita respuestas de una sola palabra.","Habla con naturalidad; no memorices respuestas.","Si no entiendes, puedes pedir que repitan la pregunta."]},
+sp2:{sec:"speaking",name:"Part 2 · Long turn (cue card)",es:"1 minuto para preparar notas y hasta 2 minutos hablando sobre una tarjeta.",tips:["En el minuto de preparación anota palabras clave, no oraciones.","Cubre todos los puntos de la tarjeta, sobre todo el «explain why».","Habla los dos minutos completos: añade detalles, sentimientos y ejemplos."]},
+vocabq:{sec:"vocab",name:"Vocabulario",es:"10 preguntas de vocabulario académico (repetición espaciada).",tips:[]},
+sp3:{sec:"speaking",name:"Part 3 · Discussion",es:"Preguntas más abstractas relacionadas con la Parte 2 (unos 45–60 s por respuesta).",tips:["Generaliza: habla de la sociedad, no solo de ti.","Compara pasado/presente/futuro y considera distintos puntos de vista.","Usa expresiones de opinión y matiz: «It depends on…», «To some extent…»."]}};
+const modOK=t=>!TASKS[t]||!TASKS[t].mod||TASKS[t].mod===(S.settings.module||"academic");
+/* ===================== HELPERS ===================== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.max(0,s)%60).padStart(2,"0")}`;
+const para=t=>esc(t).split(/\n\n+/).map(p=>`<p>${p.replace(/\*\*(.+?)\*\*/g,"<mark>$1</mark>").replace(/\n/g,"<br>")}</p>`).join("");
+const ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>',mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',spark:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7zM19 15l1 2.5 2.5 1-2.5 1L19 22l-1-2.5-2.5-1 2.5-1z"/></svg>',spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>'};
+const LR=[[39,9],[37,8.5],[35,8],[33,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[2,2],[1,1]];
+const band=(p,sec)=>{if(p==null||isNaN(p))return null;if(sec==="writing"||sec==="speaking")return roundHalf(p*9);const raw=Math.round(p*40);for(const[r,b]of LR)if(raw>=r)return b;return 0};
+const cefr=b=>b==null?"":b>=8.5?"C2":b>=7?"C1":b>=5.5?"B2":b>=4?"B1":b>=3?"A2":"A1";
+const CEFR=new Proxy({},{get:(_,k)=>cefr(+k)});
+const roundHalf=x=>Math.round(x*2)/2;
+
+/* ===================== STATE ===================== */
+const KEY="ielts-trainer-v1";
+const DEF=()=>({attempts:[],vocab:{},custom:{},seen:{},settings:{target:6.5,module:"academic",examDate:"",goalMin:30,daysWeek:5,remind:"",apiKey:"",model:"claude-sonnet-5-5"},daily:{},updated:0});
+let S=DEF();
+const fixS=()=>{const d=DEF();S.settings=Object.assign(d.settings,S.settings||{});S.daily=S.daily||{};S.custom=S.custom||{};S.seen=S.seen||{};S.vocab=S.vocab||{}};
+try{const l=JSON.parse(localStorage.getItem(KEY)||"null");if(l)S=Object.assign(DEF(),l)}catch(e){}fixS();
+let REF=null,saveT=null,saving=false,dirty=false,syncState="local";
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flush,1500)}
+async function flush(){if(!REF)return;if(saving){dirty=true;return}saving=true;try{const c=JSON.parse(JSON.stringify(S));c.settings.apiKey="";await REF.set(c);syncState="cloud"}catch(e){}saving=false;if(dirty){dirty=false;flush()}}
+function record(task,score,extra){S.attempts.push({t:task,s:Math.round(score*1000)/1000,d:Date.now(),...(extra||{})});if(S.attempts.length>2000)S.attempts=S.attempts.slice(-2000);save()}
+const pool=t=>BANK[t].concat(S.custom[t]||[]);
+function nextItem(t){const p=pool(t);const i=(S.seen[t]||0)%p.length;S.seen[t]=(S.seen[t]||0)+1;save();return p[i]}
+function secScore(sec){const a=S.attempts.filter(x=>TASKS[x.t]&&TASKS[x.t].sec===sec).slice(-25);if(!a.length)return null;return a.reduce((s,x)=>s+x.s,0)/a.length}
+function taskStats(t){const a=S.attempts.filter(x=>x.t===t);return{n:a.length,avg:a.length?a.slice(-10).reduce((s,x)=>s+x.s,0)/Math.min(10,a.length):null}}
+
+/* ===================== CAPABILITIES ===================== */
+const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+let TTS=null,DICT=null,SAMPLE=null,dictTarget=null;
+use("tts").then(t=>{if(t){TTS=t;try{t.onState(e=>{document.body.classList.toggle("speaking",e.state==="speaking")})}catch(e){}}});
+use("dictation").then(d=>{if(!d)return;DICT=d;d.onPartial(e=>dictTarget&&dictTarget.partial&&dictTarget.partial(e.text));d.onFinal(e=>dictTarget&&dictTarget.final&&dictTarget.final(e.text));d.onState(e=>dictTarget&&dictTarget.state&&dictTarget.state(e.state,e.reason));rerender()});
+use("sample").then(s=>{if(s){SAMPLE=s;rerender()}});
+function rerender(){if(!["practice","mockres",""].includes(curView))render()}
+Promise.all([use("db"),use("user")]).then(async([db,user])=>{
+ if(!db||!user)return;let id=null;try{id=await user.id()}catch(e){}if(!id)return;
+ try{REF=db.doc("data/users/"+id+"/ielts");const snap=await REF.get();
+  if(snap.exists){const d=snap.data();if(d&&(d.updated||0)>(S.updated||0)){S=Object.assign(DEF(),JSON.parse(JSON.stringify(d)));fixS();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}rerender()}else if((S.updated||0)>(d.updated||0))flush()}
+  else if(S.attempts.length)flush();
+  syncState="cloud";if(curView==="inicio")render()}catch(e){REF=null}
+});
+const CAP=window.Capacitor,IS_APP=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const regP=n=>{if(!IS_APP)return null;try{if(window.capacitorExports&&capacitorExports.registerPlugin)return capacitorExports.registerPlugin(n);return(CAP.Plugins&&CAP.Plugins[n])||null}catch(e){return null}};
+const TTSP=regP("TextToSpeech"),SRP=regP("SpeechRecognition"),LN=regP("LocalNotifications");
+const hasSynth="speechSynthesis" in window&&!IS_APP;
+const canAudio=()=>!!TTS||!!TTSP||hasSynth;
+const VOICES=["buttery","airy","rounded","glassy"];
+let speakStop=null;
+function speak(lines,rate=1){
+ if(TTS)return TTS.speak(lines.map(l=>({text:l.t,voice:VOICES[l.v||0],language:"en",rate})));
+ if(TTSP){let stopped=false;speakStop=()=>{stopped=true};document.body.classList.add("speaking");
+  return(async()=>{try{for(const l of lines){if(stopped)break;await TTSP.speak({text:l.t,lang:"en-GB",rate:rate,pitch:[1.12,.82,1,.92][l.v||0]||1,volume:1,category:"playback"})}}finally{document.body.classList.remove("speaking")}})()}
+ if(hasSynth)return new Promise(res=>{speechSynthesis.cancel();const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));document.body.classList.add("speaking");
+  lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l.t);u.lang="en-GB";u.rate=rate;if(vs.length)u.voice=vs[(l.v||0)%vs.length];if(i===lines.length-1){u.onend=u.onerror=()=>{document.body.classList.remove("speaking");res()}}speechSynthesis.speak(u)})});
+ return Promise.reject({code:"no_audio"});
+}
+function stopSpeak(){try{TTS&&TTS.stop()}catch(e){}if(speakStop){speakStop();speakStop=null}try{TTSP&&TTSP.stop().catch(()=>{})}catch(e){}try{hasSynth&&speechSynthesis.cancel()}catch(e){}document.body.classList.remove("speaking")}
+/* voice input: Claude dictation, or Android speech recognition in the app */
+const SR_OPTS={language:"en-GB",maxResults:1,partialResults:true,popup:false};
+let srActive=false,srLast="",srH=null,srListen=false;
+const voiceOn=()=>!!DICT||!!SRP;
+function voiceStart(h){
+ if(DICT){dictTarget=h;return DICT.start()}
+ if(!SRP)return Promise.reject({code:"no_voice"});
+ srH=h;srActive=true;srLast="";
+ return(async()=>{let p={};try{p=await SRP.checkPermissions()}catch(e){}
+  if(p.speechRecognition!=="granted"){const r=await SRP.requestPermissions();if(r.speechRecognition!=="granted"){srActive=false;throw{code:"not_granted"}}}
+  if(!srListen){srListen=true;
+   await SRP.addListener("partialResults",d=>{srLast=(d.matches||[])[0]||"";srH&&srH.partial&&srH.partial(srLast)});
+   await SRP.addListener("listeningState",st=>{if(st.status==="stopped"){if(srLast){const t=srLast;srLast="";srH&&srH.final&&srH.final(t)}if(srActive)setTimeout(()=>{if(srActive)SRP.start(SR_OPTS).catch(()=>{})},250)}})}
+  await SRP.start(SR_OPTS)})().catch(e=>{srActive=false;throw e})}
+async function voiceStop(){if(DICT){try{await DICT.stop()}catch(e){}return}if(!SRP)return;srActive=false;try{await SRP.stop()}catch(e){}await new Promise(r=>setTimeout(r,300));if(srLast){const t=srLast;srLast="";srH&&srH.final&&srH.final(t)}}
+/* AI: Claude in the artifact, or the user's own API key in the Android app */
+const aiOn=()=>!!SAMPLE||(IS_APP&&!!S.settings.apiKey);
+async function askJSON(prompt,tier="default"){
+ if(SAMPLE)return SAMPLE.json(prompt,{modelTier:tier});
+ if(IS_APP&&S.settings.apiKey){
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":S.settings.apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+   body:JSON.stringify({model:S.settings.model||"claude-sonnet-5-5",max_tokens:4000,messages:[{role:"user",content:prompt+"\nRespond with the JSON object only."}]})});
+  if(!r.ok)throw{code:r.status===429?"rate_limited":r.status===401?"bad_key":"api_error"};
+  const j=await r.json();const txt=(j.content||[]).map(c=>c.text||"").join("");const a=txt.indexOf("{"),b=txt.lastIndexOf("}");if(a<0)throw{code:"api_error"};return JSON.parse(txt.slice(a,b+1))}
+ throw{code:"no_ai"}}
+
+/* ===================== WIDGETS ===================== */
+function player(el,lines,{once=false,label="Reproducir audio",onEnd}={}){
+ let plays=0;
+ el.innerHTML=`<div class="player"><button class="btn primary" data-p>${ICON.play}${label}</button><div class="wave">${"<i></i>".repeat(7)}</div>
+ ${once?'<span class="small mute">Modo examen: se reproduce una sola vez.</span>':`<label class="small">Velocidad <select data-r><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option></select></label>`}
+ <span class="small mute" data-s></span></div>`;
+ const b=$("[data-p]",el),st=$("[data-s]",el);
+ if(!canAudio()){st.textContent="Este navegador no puede reproducir audio aquí; se mostrará la transcripción.";b.disabled=true;setTimeout(()=>onEnd&&onEnd(true),0);return}
+ b.onclick=()=>{const r=+($("[data-r]",el)?.value||1);b.disabled=true;st.textContent="Reproduciendo…";
+  speak(lines,r).then(()=>{plays++;st.textContent=`Reproducido ${plays} ${plays>1?"veces":"vez"}`;if(!once)b.disabled=false;onEnd&&onEnd()}).catch(e=>{b.disabled=false;st.textContent=e&&e.code==="not_granted"?"Audio desactivado: se muestra la transcripción.":"No se pudo reproducir. Intenta de nuevo.";if(e&&e.code==="not_granted")onEnd&&onEnd(true)})};
+}
+function mcq(questions){
+ const ord=questions.map(q=>shuffle(q.o.map((_,i)=>i)));
+ const html=questions.map((q,i)=>`<div class="q" data-i="${i}"><p class="qt">${i+1}. ${esc(q.q)}</p><div class="opts">${ord[i].map((oi,k)=>`<button class="opt" data-o="${oi}"><span class="bub">${"ABCD"[k]}</span><span>${esc(q.o[oi])}</span></button>`).join("")}</div><p class="why" hidden></p></div>`).join("");
+ return{html,bind(root){$$(".q",root).forEach(qe=>$$(".opt",qe).forEach(b=>b.onclick=()=>{$$(".opt",qe).forEach(x=>x.classList.remove("sel"));b.classList.add("sel")}))},
+ answered(root){return $$(".q",root).every(q=>$(".opt.sel",q))},
+ check(root,reveal){let ok=0;$$(".q",root).forEach((qe,i)=>{const sel=$(".opt.sel",qe);const good=sel&&sel.dataset.o==="0";if(good)ok++;$$(".opt",qe).forEach(b=>b.disabled=true);
+  if(reveal){$(".opt[data-o='0']",qe).classList.add("ok");if(sel&&!good)sel.classList.add("bad");const w=$(".why",qe);if(questions[i].why){w.textContent=(good?"Correcto. ":"Incorrecto. ")+questions[i].why;w.hidden=false}}});return ok}};
+}
+function micBox(el,{seconds=0,placeholder="Tu respuesta aparecerá aquí…",onStop}={}){
+ let text="",partial="",timer=null,left=seconds,active=false;const V=voiceOn();
+ el.innerHTML=`<div class="actions" style="margin-top:0">${V?`<button class="btn mic" data-m>${ICON.mic}<span>Grabar</span></button>`:""}${seconds?`<span class="clock" data-c>${fmt(seconds)}</span>`:""}<span class="small mute" data-st>${V?"Pulsa Grabar y habla en inglés.":"Dictado por voz no disponible aquí: escribe tu respuesta."}</span></div><textarea style="min-height:110px;margin-top:10px" placeholder="${esc(placeholder)}"></textarea>`;
+ const ta=$("textarea",el),mb=$("[data-m]",el),clock=$("[data-c]",el),st=$("[data-st]",el);
+ const show=()=>{ta.value=(text+(partial?" "+partial:"")).trim()};
+ ta.oninput=()=>{text=ta.value;partial=""};
+ const tick=()=>{left--;if(clock){clock.textContent=fmt(left);clock.classList.toggle("low",left<=10)}if(left<=0)stop()};
+ function start(){ if(active)return; text=ta.value; active=true;
+  if(V){const h={partial:t=>{partial=t;show()},final:t=>{text=(text+" "+t).trim();partial="";show()},state:(s,r)=>{if(s==="idle"&&active&&r!=="stopped"){st.textContent="El dictado se detuvo ("+r+")."}}};
+   voiceStart(h).catch(e=>{st.textContent=e&&e.code==="not_granted"?"Permiso de micrófono denegado: escribe tu respuesta.":"No se pudo iniciar el dictado; escribe tu respuesta.";active=false;clearInterval(timer);mb.classList.remove("rec");$("span",mb).textContent="Grabar"});
+   mb.classList.add("rec");$("span",mb).textContent="Detener";st.textContent="Grabando… habla ahora.";}
+  else st.textContent="Escribe tu respuesta.";
+  if(seconds){timer=setInterval(tick,1000)} }
+ async function stop(){ if(!active)return; active=false; clearInterval(timer);
+  if(V){await voiceStop(); mb.classList.remove("rec");$("span",mb).textContent="Grabar de nuevo";st.textContent="Grabación terminada. Puedes corregir el texto si el dictado se equivocó.";}
+  partial="";show();text=ta.value;onStop&&onStop(text)}
+ if(mb)mb.onclick=()=>active?stop():start();
+ return{start,stop,get text(){return ta.value.trim()},el:ta,get active(){return active}};
+}
+function words(s){return s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean)}
+function lcsDiff(target,said){const a=words(target),b=words(said);const m=a.length,n=b.length,L=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+ for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const hit=new Array(m).fill(false);let i=0,j=0;while(i<m&&j<n){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+ const extra=Math.max(0,n-L[0][0]);const score=m?Math.max(0,(L[0][0]-extra*.5)/m):0;
+ return{score:Math.min(1,score),html:a.map((w,k)=>`<span class="${hit[k]?"h":"m"}">${esc(w)}</span>`).join(" ")}}
+const CRIT={task1a:["Task Achievement","Coherence and Cohesion","Lexical Resource","Grammatical Range and Accuracy"],task1g:["Task Achievement","Coherence and Cohesion","Lexical Resource","Grammatical Range and Accuracy"],task2:["Task Response","Coherence and Cohesion","Lexical Resource","Grammatical Range and Accuracy"],speak:["Fluency and Coherence","Lexical Resource","Grammatical Range and Accuracy"]};
+const CRIT_ES={"Task Achievement":"Cumplimiento de la tarea","Task Response":"Respuesta a la tarea","Coherence and Cohesion":"Coherencia y cohesión","Lexical Resource":"Vocabulario","Grammatical Range and Accuracy":"Gramática","Fluency and Coherence":"Fluidez y coherencia"};
+function renderFeedback(fb,title){
+ if(!fb)return"";const L=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join("");const b=+fb.band||0;
+ return`<div class="fb"><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><span class="score">${esc(b)}<span class="mute" style="font-size:22px">/9</span></span><div><b>${esc(title||"Evaluación con IA")}</b><br><span class="mute">Banda estimada · ${cefr(b)}</span></div></div>
+ ${fb.criteria&&fb.criteria.length?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Criterio</th><th class="n">Banda</th><th>Comentario</th></tr></thead><tbody>${fb.criteria.map(c=>`<tr><td><b>${esc(CRIT_ES[c.name]||c.name)}</b><br><span class="small mute">${esc(c.name)}</span></td><td class="n"><b>${esc(c.band)}</b></td><td>${esc(c.comment_es)}</td></tr>`).join("")}</tbody></table></div>`:""}
+ <p>${esc(fb.summary_es)}</p>${fb.strengths_es&&fb.strengths_es.length?`<h3>Fortalezas</h3><ul>${L(fb.strengths_es)}</ul>`:""}${fb.improvements_es&&fb.improvements_es.length?`<h3>Para subir de banda</h3><ul>${L(fb.improvements_es)}</ul>`:""}
+ ${fb.errors&&fb.errors.length?`<h3>Errores y correcciones</h3><div class="scroll"><table><thead><tr><th>Escribiste</th><th>Corrección</th><th>Por qué</th></tr></thead><tbody>${fb.errors.map(e=>`<tr><td style="color:var(--red)">${esc(e.original)}</td><td style="color:var(--ok)">${esc(e.correction)}</td><td>${esc(e.explanation_es)}</td></tr>`).join("")}</tbody></table></div>`:""}
+ ${fb.improved_version?`<h3>Versión modelo (banda 8–9)</h3><div class="card pre" style="margin:0">${esc(fb.improved_version)}</div>`:""}</div>`}
+function evalPrompt(kind,taskText,response,words){
+ const crit=CRIT[kind]||CRIT.speak;const spk=kind==="speak";
+ const rules=spk?"This is an IELTS Speaking response. The text is an automatic speech-to-text transcript: ignore punctuation and capitalisation and be lenient with obvious transcription glitches. Pronunciation cannot be judged from text, so do not assess it; base the overall band on the three criteria given."
+ :kind==="task2"?`This is IELTS Writing Task 2 (minimum 250 words; the response has ${words} words). Apply the usual penalty for under-length responses and for not addressing all parts of the question.`
+ :kind==="task1a"?`This is IELTS Academic Writing Task 1 (minimum 150 words; the response has ${words} words). A clear overview of main trends is essential for Task Achievement 6+; accurate data comparisons are required; opinions or causes not shown in the visual should be penalised.`
+ :`This is IELTS General Training Writing Task 1, a letter (minimum 150 words; the response has ${words} words). Judge whether the purpose is clear, all three bullet points are covered and extended, and the tone is consistent and appropriate.`;
+ return`You are an experienced, fair IELTS examiner. Assess the response with the public IELTS band descriptors, using whole or half bands (0-9). ${rules}
+Write all feedback for a Spanish-speaking learner: comments in Spanish, quoted English as written.
+
+TASK:
+${taskText}
+
+CANDIDATE RESPONSE:
+"""${response}"""
+
+Return only JSON: {"band": overall band (average of the criteria rounded to the nearest half band), "criteria": [${crit.map(c=>`{"name": "${c}", "band": number, "comment_es": "one or two sentences"}`).join(", ")}], "summary_es": "2-3 sentences", "strengths_es": ["..."], "improvements_es": ["concrete actions to reach the next band"], "errors": [{"original": "exact fragment", "correction": "corrected fragment", "explanation_es": "brief reason"}] (max 8, only real errors), "improved_version": "${spk?"a band 8-9 model answer to the same questions, in English, keeping the candidate's ideas":"a revised version in English that keeps the candidate's ideas and would score band 8-9"}"}. If the response is empty or off-topic, give a very low band.`}
+
+/* ===================== RUNNERS ===================== */
+const RUN={};
+const normA=s=>String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/[.,;:!?"()£$€]/g," ").replace(/\s+/g," ").trim();
+const ansOK=(v,alts)=>{const a=normA(v);if(!a)return false;return alts.some(x=>{const b=normA(x);return a===b||a.replace(/\s/g,"")===b.replace(/\s/g,"")})};
+const ROMAN=["i","ii","iii","iv","v","vi","vii","viii","ix","x"];
+const TFL={T:"TRUE",F:"FALSE",NG:"NOT GIVEN"};
+function groupsUI(groups){
+ let n=0;const key=[];
+ const html=groups.map((g,gi)=>{const start=n+1;let body="";
+  if(g.type==="mcq"){body=g.qs.map(q=>{n++;key.push({type:"mcq",why:q.why});const ord=shuffle(q.o.map((_,i)=>i));
+   return`<div class="q" data-k="${n-1}"><p class="qt">${n}. ${esc(q.q)}</p><div class="opts">${ord.map((oi,k)=>`<button class="opt" data-o="${oi}"><span class="bub">${"ABCD"[k]}</span><span>${esc(q.o[oi])}</span></button>`).join("")}</div><p class="why" hidden></p></div>`}).join("")}
+  else if(g.type==="tfng"){body=g.qs.map(q=>{n++;key.push({type:"tfng",a:q.a,why:q.why});
+   return`<div class="q" data-k="${n-1}"><p class="qt">${n}. ${esc(q.q)}</p><div class="opts tf">${["T","F","NG"].map(v=>`<button class="opt" data-v="${v}"><span>${TFL[v]}</span></button>`).join("")}</div><p class="why" hidden></p></div>`}).join("")}
+  else if(g.type==="match"){const lab=i=>g.roman?ROMAN[i]:g.options.length<=8&&g.options.every(o=>o.length>1)?"ABCDEFGH"[i]:"";
+   const box=g.options.every(o=>o.length===1)?"":`<div class="box">${g.options.map((o,i)=>`<div><b>${lab(i)}</b> ${esc(o)}</div>`).join("")}</div>`;
+   body=box+g.qs.map(q=>{n++;key.push({type:"match",a:q.a,opts:g.options,lab,why:q.why});
+   return`<div class="q mrow" data-k="${n-1}"><p class="qt" style="flex:1;margin:0">${n}. ${esc(q.q)}</p><select aria-label="Respuesta ${n}"><option value="">—</option>${g.options.map((o,i)=>`<option value="${i}">${lab(i)?lab(i):esc(o)}</option>`).join("")}</select><p class="why" hidden style="flex-basis:100%"></p></div>`}).join("")}
+  else if(g.type==="gap"){const base=n;g.ans.forEach(a=>{n++;key.push({type:"gap",alts:a})});
+   body=`<div class="gaptext">${esc(g.text).replace(/\{(\d+)\}/g,(_,k)=>{const i=base+(+k)-1;return`<span class="gw"><b>${i+1}</b><input data-k="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Respuesta ${i+1}"><span class="fix"></span></span>`}).replace(/\n/g,"<br>")}</div>`}
+  return`<div class="grp"><p class="gh">Questions ${start}${n>start?"–"+n:""}</p><p class="inst">${esc(g.instr)}</p>${body}</div>`}).join("");
+ return{html,total:key.length,
+ bind(root){$$(".q",root).forEach(qe=>$$(".opt",qe).forEach(b=>b.onclick=()=>{$$(".opt",qe).forEach(x=>x.classList.remove("sel"));b.classList.add("sel")}))},
+ answered(root){return key.every((k,i)=>{if(k.type==="gap"){const e=$(`input[data-k="${i}"]`,root);return e&&e.value.trim()}const q=$(`.q[data-k="${i}"]`,root);return k.type==="match"?$("select",q).value!=="":!!$(".opt.sel",q)})},
+ check(root,reveal){let ok=0;key.forEach((k,i)=>{let good=false;
+  if(k.type==="gap"){const e=$(`input[data-k="${i}"]`,root);good=ansOK(e.value,k.alts);e.disabled=true;if(reveal){e.classList.add(good?"ok":"bad");if(!good)e.nextElementSibling.textContent="→ "+k.alts[0]}}
+  else{const q=$(`.q[data-k="${i}"]`,root),w=$(".why",q);
+   if(k.type==="match"){const s=$("select",q);good=s.value!==""&&+s.value===k.a;s.disabled=true;if(reveal){s.classList.add(good?"ok":"bad");if(!good||k.why){w.textContent=(good?"Correcto. ":"Respuesta: "+(k.lab(k.a)?k.lab(k.a)+" — ":"")+k.opts[k.a]+". ")+(k.why||"");w.hidden=false}}}
+   else{const sel=$(".opt.sel",q);good=k.type==="mcq"?!!sel&&sel.dataset.o==="0":!!sel&&sel.dataset.v===k.a;$$(".opt",q).forEach(b=>b.disabled=true);
+    if(reveal){(k.type==="mcq"?$(".opt[data-o='0']",q):$(`.opt[data-v='${k.a}']`,q)).classList.add("ok");if(sel&&!good)sel.classList.add("bad");if(k.why){w.textContent=(good?"Correcto. ":"Incorrecto. ")+k.why;w.hidden=false}}}}
+  if(good)ok++});return ok}}}
+function passageHTML(item){if(item.paras)return item.paras.map((p,i)=>`<p><b class="pl">${"ABCDEFGH"[i]}</b> ${esc(p)}</p>`).join("");return`<div class="pre">${esc(item.text)}</div>`}
+RUN.reading=(el,item,ctx)=>{const G=groupsUI(item.groups);
+ el.innerHTML=`<div class="two"><div class="card"><h3>${esc(item.title)}</h3><div class="passage">${passageHTML(item)}</div></div><div class="card">${G.html}<div class="actions"><button class="btn primary" data-go>Comprobar respuestas</button><span class="small mute" data-w></span></div></div></div>`;
+ G.bind(el);const submit=force=>{if(!force&&!G.answered(el)){$("[data-w]",el).textContent="Faltan respuestas. Pulsa de nuevo para enviar así.";$("[data-go]",el).onclick=()=>submit(true);return}
+  const ok=G.check(el,!ctx.exam);$("[data-go]",el).remove();ctx.finish(ok/G.total,`${ok}/${G.total} correctas`,{raw:ok,of:G.total})};
+ $("[data-go]",el).onclick=()=>submit(false);return{submit:()=>submit(true)}};
+RUN.acad=RUN.reading;RUN.gt=RUN.reading;RUN.tfng=RUN.reading;
+const SPK=["Mujer","Hombre","Narrador/a","Tutor/a o profesor/a"];
+RUN.listen=(el,item,ctx)=>{const G=groupsUI(item.groups);
+ el.innerHTML=`<div class="card"><p class="inst">${esc(item.title)}</p><p class="small mute">Lee las preguntas y luego reproduce el audio. Responde mientras escuchas${ctx.exam?"; sonará una sola vez":""}.</p><div data-pl></div></div>
+ <div class="card">${G.html}<div class="actions"><button class="btn primary" data-go>Comprobar</button><span class="small mute" data-w></span></div>
+ <details data-tr hidden><summary>Ver transcripción</summary>${item.lines.map(l=>`<p><b>${SPK[l.v]||""}:</b> ${esc(l.t)}</p>`).join("")}</details></div>`;
+ G.bind(el);player($("[data-pl]",el),item.lines,{once:ctx.exam,onEnd:na=>{if(na){$("[data-tr]",el).hidden=false;$("[data-tr]",el).open=true}}});
+ const submit=force=>{if(!force&&!G.answered(el)){$("[data-w]",el).textContent="Faltan respuestas. Pulsa de nuevo para enviar.";$("[data-go]",el).onclick=()=>submit(true);return}
+  stopSpeak();const ok=G.check(el,!ctx.exam);$("[data-go]",el).remove();if(!ctx.exam)$("[data-tr]",el).hidden=false;ctx.finish(ok/G.total,`${ok}/${G.total} correctas`,{raw:ok,of:G.total})};
+ $("[data-go]",el).onclick=()=>submit(false);return{submit:()=>submit(true)}};
+RUN.l1=RUN.listen;RUN.l2=RUN.listen;RUN.l3=RUN.listen;RUN.l4=RUN.listen;
+
+/* charts for Writing Task 1 */
+const PAL=["#0e6b78","#ff8a5b","#6b7fa8","#e0b230","#8c5aa8"];
+function chartHTML(it){
+ if(it.kind==="table")return`<div class="scroll"><table><thead><tr><th>${esc(it.title)}</th>${it.series.map(s=>`<th class="n">${esc(s.name)}</th>`).join("")}</tr></thead><tbody>${it.cats.map((c,i)=>`<tr><td>${esc(c)}</td>${it.series.map(s=>`<td class="n">${esc(s.vals[i])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+ const W=640,H=360,leg=`<div class="legend">${(it.kind==="pie"?it.cats:it.series.map(s=>s.name)).map((n,i)=>`<span><i style="background:${PAL[i%5]}"></i>${esc(n)}</span>`).join("")}</div>`;
+ if(it.kind==="pie"){const R=110,pies=it.series.map((s,si)=>{const cx=W/(it.series.length*2)*(2*si+1),cy=175,tot=s.vals.reduce((a,b)=>a+b,0);let a0=-Math.PI/2;
+   const sl=s.vals.map((v,i)=>{const a1=a0+v/tot*2*Math.PI,lg=a1-a0>Math.PI?1:0,x0=cx+R*Math.cos(a0),y0=cy+R*Math.sin(a0),x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1),am=(a0+a1)/2;a0=a1;
+    return`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${PAL[i%5]}" stroke="var(--paper)" stroke-width="2"/>${v/tot>.05?`<text x="${(cx+R*.66*Math.cos(am)).toFixed(1)}" y="${(cy+R*.66*Math.sin(am)+5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${esc(v)}%</text>`:""}`}).join("");
+   return sl+`<text x="${cx}" y="${cy+R+32}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${esc(s.name)}</text>`}).join("");
+  return`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(it.title)}">${pies}</svg>${leg}`}
+ const max=Math.max(...it.series.flatMap(s=>s.vals));const step=[1,2,5,10,20,25,50,100,200,500].find(s=>max/s<=6)||1000;const top=Math.ceil(max/step)*step;
+ const L=56,Rm=16,T=20,B=40,pw=W-L-Rm,ph=H-T-B,y=v=>T+ph-(v/top)*ph;let g="";
+ for(let v=0;v<=top;v+=step)g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+5}" text-anchor="end" font-size="13" fill="var(--mute)">${v}</text>`;
+ const n=it.cats.length,bw=pw/n;g+=it.cats.map((c,i)=>`<text x="${L+bw*i+bw/2}" y="${H-14}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(c)}</text>`).join("");
+ if(it.kind==="bar"){const k=it.series.length,inner=bw*.72/k;g+=it.series.map((s,si)=>s.vals.map((v,i)=>`<rect x="${(L+bw*i+bw*.14+inner*si).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(inner-2).toFixed(1)}" height="${(T+ph-y(v)).toFixed(1)}" fill="${PAL[si%5]}" rx="2"><title>${esc(s.name)} · ${esc(it.cats[i])}: ${esc(v)}${esc(it.unit)}</title></rect>`).join("")).join("")}
+ else g+=it.series.map((s,si)=>`<polyline fill="none" stroke="${PAL[si%5]}" stroke-width="3" points="${s.vals.map((v,i)=>`${(L+bw*i+bw/2).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/>`+s.vals.map((v,i)=>`<circle cx="${(L+bw*i+bw/2).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" fill="${PAL[si%5]}"><title>${esc(s.name)} · ${esc(it.cats[i])}: ${esc(v)}${esc(it.unit)}</title></circle>`).join("")).join("");
+ return`<p class="small mute" style="margin:0">${esc(it.title)} (${esc(it.unit)})</p><svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(it.title)}">${g}</svg>${leg}`}
+const chartText=it=>`${it.title} (${it.unit}). `+it.series.map(s=>`${s.name}: `+it.cats.map((c,i)=>`${c} ${s.vals[i]}`).join(", ")).join(". ");
+function writeRunner(el,item,ctx,kind){
+ const mins=kind==="task2"?40:20,minW=kind==="task2"?250:150;let left=mins*60,timer=null;
+ const promptHtml=kind==="task1a"?`<p class="inst">You should spend about 20 minutes on this task.</p><div class="ctx">${esc(item.prompt)} Summarise the information by selecting and reporting the main features, and make comparisons where relevant.</div>${chartHTML(item)}<p class="small mute">Datos ficticios para práctica. Escribe al menos 150 palabras.</p>`
+ :kind==="task1g"?`<p class="inst">You should spend about 20 minutes on this task.</p><div class="ctx">${esc(item.situation)}</div><p><b>In your letter:</b></p><ul>${item.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul><p class="small mute">Write at least 150 words. You do NOT need to write any addresses. Begin your letter as follows: <b>${esc(item.open||"Dear …,")}</b> · Tono: ${esc(item.tone||"")}</p>`
+ :`<p class="inst">You should spend about 40 minutes on this task. Write about the following topic:</p><div class="ctx">${esc(item.prompt)}</div><p class="small">Give reasons for your answer and include any relevant examples from your own knowledge or experience.</p><p class="small mute">Write at least 250 words. Tipo de ensayo: ${esc(item.type||"")}</p>`;
+ const taskText=kind==="task1a"?item.prompt+" DATA: "+chartText(item):kind==="task1g"?`${item.situation} In your letter: ${item.bullets.join("; ")}. (Tone: ${item.tone})`:item.prompt;
+ el.innerHTML=`<div class="two"><div class="card">${promptHtml}</div><div class="card"><div class="actions" style="margin-top:0;justify-content:space-between"><span class="clock" data-c>${fmt(left)}</span><span class="small mute" data-wc>0 palabras</span></div><textarea data-t style="margin-top:12px;min-height:340px" placeholder="Write your answer here…" spellcheck="false"></textarea><div class="actions"><button class="btn primary" data-go>${aiOn()?"Enviar y evaluar con IA":"Enviar"}</button><span class="small mute" data-w></span></div></div></div><div data-fb></div>`;
+ const ta=$("[data-t]",el),clock=$("[data-c]",el);
+ const wc=()=>ta.value.trim()?ta.value.trim().split(/\s+/).length:0;
+ ta.oninput=()=>{const n=wc();$("[data-wc]",el).textContent=n+" palabras"+(n<minW?` (mín. ${minW})`:" ✓")};
+ timer=setInterval(()=>{left--;clock.textContent=fmt(left);clock.classList.toggle("low",left<=120);if(left<=0){clearInterval(timer);clock.textContent="Tiempo";if(ctx.exam)submit()}},1000);
+ let sent=false;
+ async function submit(){if(sent)return;sent=true;clearInterval(timer);ta.readOnly=true;const btn=$("[data-go]",el);btn.disabled=true;const text=ta.value.trim(),n=wc();
+  if(aiOn()&&text){$("[data-w]",el).innerHTML=`<span class="spin"></span> Evaluando con los criterios IELTS…`;
+   try{const fb=await askJSON(evalPrompt(kind,taskText,text,n),"complex");fb.band=Math.max(0,Math.min(9,roundHalf(+fb.band||0)));btn.remove();$("[data-w]",el).textContent="";
+    if(!ctx.exam)$("[data-fb]",el).innerHTML=`<div class="card">${renderFeedback(fb)}</div>`;ctx.finish(fb.band/9,`Banda ${fb.band} · ${n} palabras`,{fb,band:fb.band});return}
+   catch(e){$("[data-w]",el).textContent=e&&e.code==="rate_limited"?"La IA está ocupada; usa la autoevaluación.":"No se pudo evaluar con IA; usa la autoevaluación."}}
+  btn.remove();selfAssess(n)}
+ function selfAssess(n){const crit=kind==="task1a"?["Parafraseé el enunciado en la introducción","Incluí un overview claro con las tendencias principales","Comparé cifras concretas y relevantes","No di opiniones ni causas","Usé vocabulario variado para tendencias y comparaciones","Pocos errores gramaticales; oraciones complejas"]
+  :kind==="task1g"?["El propósito de la carta queda claro desde el inicio","Cubrí y desarrollé los tres puntos","El tono es adecuado y constante","Saludo y despedida correctos para el tono","Párrafos organizados y conectores variados","Pocos errores gramaticales"]
+  :["Respondí todas las partes de la pregunta","Mi postura es clara y constante","Cada párrafo tiene una idea principal desarrollada con ejemplos","Usé conectores de forma natural (no mecánica)","Vocabulario preciso y variado, con pocas repeticiones","Variedad de estructuras gramaticales con pocos errores"];
+  const box=$("[data-fb]",el);box.innerHTML=`<div class="card"><h3>Autoevaluación</h3><p class="small mute">${aiOn()?"":"La evaluación con IA no está disponible aquí. "}Marca con honestidad lo que cumpliste (${n} palabras; ${n>=minW?"longitud suficiente":"por debajo del mínimo: se descuenta banda"}).</p>${crit.map((c,i)=>`<label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="checkbox" data-k="${i}" style="width:20px;height:20px"> ${esc(c)}</label>`).join("")}<div class="actions"><button class="btn primary" data-sa>Calcular banda</button></div></div>`;
+  $("[data-sa]",box).onclick=()=>{const k=$$("[data-k]:checked",box).length;let b=roundHalf(4+k*.75-(n<minW?1:0));b=Math.max(3,Math.min(8.5,b));$("[data-sa]",box).remove();ctx.finish(b/9,`Banda ${b} (autoevaluación)`,{band:b})}}
+ $("[data-go]",el).onclick=submit;return{submit,cleanup:()=>clearInterval(timer)}}
+RUN.task1a=(el,item,ctx)=>writeRunner(el,item,ctx,"task1a");
+RUN.task1g=(el,item,ctx)=>writeRunner(el,item,ctx,"task1g");
+RUN.task2=(el,item,ctx)=>writeRunner(el,item,ctx,"task2");
+async function speakEval(el,ctx,partName,qs,answers,fbBox){
+ const text=qs.map((q,k)=>`Q${k+1}: ${q}\nA${k+1}: ${answers[k]||"(no answer)"}`).join("\n\n"),total=answers.join(" ").trim(),w=$("[data-w]",el);
+ if(aiOn()&&total){w.innerHTML=`<span class="spin"></span> Evaluando con los criterios IELTS…`;
+  try{const fb=await askJSON(evalPrompt("speak",`IELTS Speaking ${partName}. Questions and transcribed answers below.`,text,0),"complex");fb.band=Math.max(0,Math.min(9,roundHalf(+fb.band||0)));w.textContent="";
+   if(!ctx.exam)fbBox.innerHTML=`<div class="card">${renderFeedback(fb,"Evaluación de tu Speaking")}<p class="small mute">La pronunciación no se evalúa desde el texto transcrito.</p></div>`;ctx.finish(fb.band/9,`Banda ${fb.band}`,{fb,band:fb.band});return}catch(e){w.textContent="No se pudo evaluar con IA."}}
+ const wc=total?total.split(/\s+/).length:0,per=wc/Math.max(1,qs.length),target=partName.includes("2")?180:partName.includes("3")?90:45;
+ const b=Math.max(3,Math.min(7,roundHalf(3+4*Math.min(1,per/target))));w.textContent=`Banda aproximada por extensión de tus respuestas (${wc} palabras): ${b}. La evaluación con IA da una valoración real por criterios.`;ctx.finish(b/9,`Banda ${b} (aprox.)`,{band:b})}
+function qaRunner(el,item,ctx,secs,partName){let i=0;const answers=[];
+ el.innerHTML=`<div class="card"><p class="inst">${esc(partName)} · ${esc(item.topic)}</p><p class="small mute">Escucha cada pregunta y responde (unos ${secs} segundos).${voiceOn()?"":" Sin dictado por voz: escribe lo que dirías."}</p><div class="steps">${item.qs.map(()=>"<i></i>").join("")}</div><div data-body></div><p data-w></p></div><div data-fb></div>`;
+ const body=$("[data-body]",el);
+ function step(){const q=item.qs[i];$$(".steps i",el).forEach((x,k)=>x.className=k<i?"d":k===i?"c":"");
+  body.innerHTML=`<h3>Pregunta ${i+1} de ${item.qs.length}</h3><div data-pl></div>${ctx.exam?"":`<details><summary>Mostrar texto de la pregunta</summary><p>${esc(q)}</p></details>`}<div data-mic style="margin-top:14px" hidden></div><div class="actions" data-act hidden><button class="btn primary" data-ok>Guardar y seguir</button></div>`;
+  const mic=micBox($("[data-mic]",body),{seconds:secs,placeholder:"Tu respuesta…"});
+  player($("[data-pl]",body),[{v:3,t:q}],{once:ctx.exam,label:"Escuchar pregunta",onEnd:na=>{$("[data-mic]",body).hidden=false;$("[data-act]",body).hidden=false;if(na)$("[data-mic]",body).insertAdjacentHTML("beforebegin",`<p class="ctx">${esc(q)}</p>`)}});
+  $("[data-ok]",body).onclick=async()=>{if(mic.active)await mic.stop();answers.push(mic.text);i++;if(i<item.qs.length)step();else done()}}
+ function done(){$$(".steps i",el).forEach(x=>x.className="d");body.innerHTML=`<h3>Tus respuestas</h3>${item.qs.map((q,k)=>`<div class="post"><b>${esc(q)}</b>${esc(answers[k]||"(sin respuesta)")}</div>`).join("")}`;speakEval(el,ctx,partName,item.qs,answers,$("[data-fb]",el))}
+ step();return{submit:()=>{stopSpeak();while(answers.length<item.qs.length)answers.push("");done()}}}
+RUN.sp1=(el,item,ctx)=>qaRunner(el,item,ctx,30,"Part 1");
+RUN.sp3=(el,item,ctx)=>qaRunner(el,item,ctx,60,"Part 3");
+RUN.sp2=(el,item,ctx)=>{let prep=60,timer=null,mic=null;const card=`${item.topic} You should say: ${item.bullets.join("; ")}; ${item.last}`;
+ el.innerHTML=`<div class="two"><div class="card cue"><p class="small mute" style="margin:0">Candidate task card</p><h3 style="margin-top:6px">${esc(item.topic)}</h3><p style="margin-bottom:4px">You should say:</p><ul>${item.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul><p>${esc(item.last)}</p></div>
+ <div class="card"><div data-stage><p class="inst">Tienes 1 minuto para preparar notas. Luego habla hasta 2 minutos.</p><div class="actions" style="margin-top:0"><button class="btn primary" data-prep>Empezar preparación (1 min)</button>${canAudio()?`<button class="btn" data-hear>${ICON.spk}Escuchar la tarjeta</button>`:""}</div></div>
+ <textarea data-notes style="min-height:120px;margin-top:12px" placeholder="Notas (palabras clave)…"></textarea><div data-mic style="margin-top:14px" hidden></div><div class="actions" data-act hidden><button class="btn primary" data-ok>Terminar</button></div><p data-w></p></div></div><div data-fb></div>`;
+ const hear=$("[data-hear]",el);if(hear)hear.onclick=()=>speak([{v:3,t:`Now, I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. ${card}`}]).catch(()=>{});
+ const talk=()=>{clearInterval(timer);stopSpeak();$("[data-stage]",el).innerHTML=`<p class="inst">Ahora habla durante 1–2 minutos. ${voiceOn()?"Pulsa Grabar.":"Escribe lo que dirías."}</p>`;$("[data-mic]",el).hidden=false;$("[data-act]",el).hidden=false;mic=micBox($("[data-mic]",el),{seconds:120,placeholder:"Tu respuesta (hasta 2 minutos)…"})};
+ $("[data-prep]",el).onclick=()=>{const st=$("[data-stage]",el);st.innerHTML=`<div class="actions" style="margin-top:0"><span class="clock" data-pc>1:00</span><button class="btn" data-skip>Ya estoy listo</button></div>`;$("[data-notes]",el).focus();
+  timer=setInterval(()=>{prep--;const c=$("[data-pc]",el);if(c)c.textContent=fmt(prep);if(prep<=0)talk()},1000);$("[data-skip]",el).onclick=talk};
+ let fin=false;const finish=async()=>{if(fin)return;fin=true;clearInterval(timer);if(mic&&mic.active)await mic.stop();$("[data-act]",el).hidden=true;speakEval(el,ctx,"Part 2 (long turn)",[card],[mic?mic.text:""],$("[data-fb]",el))};
+ $("[data-ok]",el).onclick=finish;return{submit:finish,cleanup:()=>clearInterval(timer)}};
+
+/* ===================== AI GENERATION ===================== */
+const TFQ=`{"statement": string, "answer": "TRUE" | "FALSE" | "NOT GIVEN", "why_es": "brief Spanish explanation"}`,MCQ=`{"q": string, "options": [4 strings], "answer": 0-3, "why_es": string}`,GAP=`{"text": "text with numbered gaps written {1}, {2}, ... in order", "answers": [["accepted answer", "optional alternative"], ...]}`;
+const GEN={
+acad:`Write an original IELTS Academic Reading passage (550-700 words) on a random topic (science, history, environment, psychology, technology, archaeology, economics). Exactly 5 paragraphs. Then: 7 paragraph headings (5 correct, 2 distractors) with the index of the correct heading for each paragraph; 5 TRUE/FALSE/NOT GIVEN statements (include at least one of each answer, testing careful reading); and a 3-gap summary whose answers are words copied from the passage (NO MORE THAN TWO WORDS). JSON: {"title": string, "paragraphs": [5 strings], "headings": [7 strings], "headingAnswers": [5 indexes into headings], "tfng": [${TFQ}], "summary": ${GAP}}`,
+gt:`Write an original IELTS General Training Reading text (200-300 words): pick one of a workplace policy, a job advertisement, a notice, a product guide, or a set of short descriptions labelled A-E. Use \\n for line breaks. Then 4 TRUE/FALSE/NOT GIVEN statements and 3 multiple-choice questions. JSON: {"title": string, "text": string, "tfng": [${TFQ}], "mcq": [${MCQ}]}`,
+tfng:`Write an original factual paragraph (110-140 words) on a random topic, then 5 IELTS TRUE/FALSE/NOT GIVEN statements that test careful reading (at least one of each answer; use paraphrase, not copied sentences). JSON: {"title": string, "text": string, "tfng": [${TFQ}]}`,
+l1:`Write an original IELTS Listening Part 1 script: a phone conversation (14-18 turns) between a customer (speaker 0 or 1) and an employee about a booking, registration or enquiry, including a spelled surname, numbers, a date and a correction. Then a form with 8 gaps (ONE WORD AND/OR A NUMBER), answers in the order heard. Write numbers in words in the script. JSON: {"title": string, "lines": [{"speaker": 0 or 1, "text": string}], "form": ${GAP}}`,
+l2:`Write an original IELTS Listening Part 2 monologue (350-450 words, 4-5 paragraphs) by a guide, organiser or radio presenter about a place, event or service. Then 3 multiple-choice questions and a matching task (4 items matched to 4 options). JSON: {"title": string, "lines": [{"speaker": 2, "text": paragraph}], "mcq": [${MCQ}], "match": {"instr": string, "options": [4 strings], "items": [{"q": string, "answer": index}]}}`,
+l3:`Write an original IELTS Listening Part 3 discussion (14-18 turns) between two students (speakers 0 and 1) and sometimes a tutor (speaker 3) about an assignment or research project, with opinions, agreement and disagreement. Then 5 multiple-choice questions. JSON: {"title": string, "lines": [{"speaker": 0, 1 or 3, "text": string}], "mcq": [${MCQ}]}`,
+l4:`Write an original IELTS Listening Part 4 academic lecture (400-500 words, 4 paragraphs) on a random topic. Then lecture notes with 8 gaps (ONE WORD ONLY), answers in order. JSON: {"title": "Lecture: topic", "lines": [{"speaker": 3, "text": paragraph}], "notes": ${GAP}}`,
+task1a:`Create an original IELTS Academic Writing Task 1 visual with fictional but realistic data: choose kind "bar", "line", "pie" (each series = one pie, values are percentages summing to 100) or "table". 2-3 series, 4-12 categories, clear trends and some comparisons. JSON: {"kind": string, "title": string, "unit": "% or a unit", "prompt": "The chart below shows ...", "cats": [strings], "series": [{"name": string, "vals": [numbers]}]}`,
+task1g:`Create an original IELTS General Training Writing Task 1 letter prompt. JSON: {"situation": "2 sentences ending with 'Write a letter to ...'", "bullets": [3 strings], "tone": "formal" | "semi-formal" | "informal", "open": "Dear ..."}`,
+task2:`Create an original IELTS Writing Task 2 question on a general social topic (education, work, environment, technology, health, cities, culture). JSON: {"type": "Opinion | Discussion | Problem-solution | Advantages-disadvantages | Two-part question", "prompt": string}`,
+sp1:`Create an original IELTS Speaking Part 1 set: one familiar topic and 4 questions. JSON: {"topic": string, "qs": [4 strings]}`,
+sp2:`Create an original IELTS Speaking Part 2 cue card. JSON: {"topic": "Describe ...", "bullets": [3 strings], "last": "and explain ..."}`,
+sp3:`Create an original IELTS Speaking Part 3 set: one abstract theme and 4 discussion questions of increasing difficulty. JSON: {"topic": string, "qs": [4 strings]}`};
+const nq=qs=>(qs||[]).map(q=>{const a=Math.max(0,Math.min(3,q.answer|0));return{q:String(q.q),o:[q.options[a],...q.options.filter((_,i)=>i!==a)].map(String),why:String(q.why_es||"")}});
+const ntf=qs=>(qs||[]).map(q=>{const a=String(q.answer||"").toUpperCase();return{q:String(q.statement),a:a.startsWith("T")?"T":a.startsWith("F")?"F":"NG",why:String(q.why_es||"")}});
+const ngap=(g,instr)=>({type:"gap",instr,text:String(g.text),ans:(g.answers||[]).map(a=>(Array.isArray(a)?a:[a]).map(String))});
+const TFI="Do the following statements agree with the information in the text? Choose TRUE, FALSE or NOT GIVEN.",MQI="Choose the correct letter, A, B, C or D.";
+const LV=t=>x=>({v:t==="l1"?(+x.speaker?1:0):t==="l2"||t==="l4"?(t==="l2"?2:3):[0,1,3].includes(+x.speaker)?+x.speaker:0,t:String(x.text)});
+function normalize(t,r){
+ switch(t){
+ case"acad":return[{title:String(r.title),paras:r.paragraphs.map(String),groups:[{type:"match",roman:true,instr:"Choose the correct heading for each paragraph from the list of headings.",options:r.headings.map(String),qs:r.headingAnswers.map((a,i)=>({q:"Paragraph "+"ABCDE"[i],a:+a}))},{type:"tfng",instr:TFI,qs:ntf(r.tfng)},ngap(r.summary,"Complete the summary. Write NO MORE THAN TWO WORDS from the passage for each answer.")]}];
+ case"gt":return[{title:String(r.title),text:String(r.text),groups:[{type:"tfng",instr:TFI,qs:ntf(r.tfng)},{type:"mcq",instr:MQI,qs:nq(r.mcq)}]}];
+ case"tfng":return[{title:String(r.title),text:String(r.text),groups:[{type:"tfng",instr:"Choose TRUE, FALSE or NOT GIVEN.",qs:ntf(r.tfng)}]}];
+ case"l1":return[{title:String(r.title),lines:r.lines.map(LV(t)),groups:[ngap(r.form,"Complete the form. Write ONE WORD AND/OR A NUMBER for each answer.")]}];
+ case"l2":return[{title:String(r.title),lines:r.lines.map(LV(t)),groups:[{type:"mcq",instr:MQI,qs:nq(r.mcq)},{type:"match",instr:String(r.match.instr||"Choose the correct option."),options:r.match.options.map(String),qs:r.match.items.map(x=>({q:String(x.q),a:+x.answer}))}]}];
+ case"l3":return[{title:String(r.title),lines:r.lines.map(LV(t)),groups:[{type:"mcq",instr:MQI,qs:nq(r.mcq)}]}];
+ case"l4":return[{title:String(r.title),lines:r.lines.map(LV(t)),groups:[ngap(r.notes,"Complete the notes. Write ONE WORD ONLY for each answer.")]}];
+ case"task1a":return[{kind:["bar","line","pie","table"].includes(r.kind)?r.kind:"bar",title:String(r.title),unit:String(r.unit||""),prompt:String(r.prompt),cats:r.cats.map(String),series:r.series.map(s=>({name:String(s.name),vals:s.vals.map(Number)}))}];
+ case"task1g":return[{situation:String(r.situation),bullets:r.bullets.map(String),tone:String(r.tone||""),open:String(r.open||"Dear …,")}];
+ case"task2":return[{type:String(r.type||""),prompt:String(r.prompt)}];
+ case"sp1":case"sp3":return[{topic:String(r.topic),qs:r.qs.map(String)}];
+ case"sp2":return[{topic:String(r.topic),bullets:r.bullets.map(String),last:String(r.last||"")}]}}
+async function generate(t,btn){const old=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="spin"></span> Generando…`;
+ try{const r=await askJSON(GEN[t]+"\nAll content must be original (not copied from ETS materials). Return only the JSON.","default");const items=normalize(t,r);if(!items||!items.length)throw 0;
+  S.custom[t]=(S.custom[t]||[]).concat(items).slice(-30);save();startPractice(t,items[0])}
+ catch(e){btn.disabled=false;btn.innerHTML=old;toast(e&&e.code==="rate_limited"?"La IA está ocupada, intenta en un momento.":e&&e.code==="not_granted"?"No diste permiso a la IA; puedes seguir con el banco incluido.":"No se pudo generar el ejercicio. Intenta de nuevo.")}}
+function toast(msg){const t=document.createElement("div");t.textContent=msg;t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:9;max-width:90vw";document.body.appendChild(t);setTimeout(()=>t.remove(),4000)}
+
+/* ===================== VIEWS ===================== */
+const view=$("#view");let curView="",handle=null;
+function cleanup(){stopSpeak();if(handle&&handle.cleanup)handle.cleanup();handle=null;if(DICT){try{Promise.resolve(DICT.stop()).catch(()=>{})}catch(e){}}else if(srActive)voiceStop();dictTarget=null;clearInterval(mockTimer)}
+function render(){cleanup();const h=(location.hash||"#inicio").slice(1);const v=["inicio","hoy","reading","listening","writing","speaking","vocabulario","simulacro"].includes(h)?h:"inicio";curView=v;
+ $$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));
+ ({inicio:vHome,hoy:vToday,vocabulario:vVocab,simulacro:vMock}[v]||vSection)(v);window.scrollTo(0,0)}
+window.addEventListener("hashchange",render);
+document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest('a[href^="#"]');if(l&&l.getAttribute("href")===(location.hash||"#inicio")){e.preventDefault();render()}});
+
+function capsNote(){const miss=[];if(!canAudio())miss.push("audio");if(!voiceOn())miss.push(IS_APP?"dictado por voz":"dictado por voz (usa Chrome o la app de escritorio)");if(!aiOn())miss.push(IS_APP?"corrección y generación con IA (añade tu clave de API en Hoy › Ajustes)":"corrección y generación con IA");
+ return miss.length?`<div class="note">No disponible en esta vista: ${miss.join(", ")}. Lo demás funciona; donde falte, la app ofrece una alternativa (transcripción, escribir la respuesta, autoevaluación).</div>`:""}
+function vHome(){
+ const secs=Object.keys(SECS),sc=secs.map(secScore),bands=sc.map((p,i)=>band(p,secs[i])),have=bands.filter(b=>b!=null);
+ const overall=have.length?roundHalf(have.reduce((a,b)=>a+b,0)/have.length):null;const tgt=+S.settings.target||6.5;const pos=b=>((b-1)/8*100).toFixed(1)+"%";
+ const days=[...Array(14)].map((_,k)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-13+k);const e=+d+864e5;return S.attempts.filter(a=>a.d>=+d&&a.d<e).length});const mx=Math.max(1,...days);
+ let streak=0;for(let k=13;k>=0;k--){if(days[k])streak++;else if(k<13)break}
+ const allT=Object.keys(TASKS).filter(t=>SECS[TASKS[t].sec]&&modOK(t));const rec=allT.map(t=>({t,...taskStats(t)})).sort((a,b)=>(a.n?a.avg:-1)-(b.n?b.avg:-1))[0];
+ let cd="";if(S.settings.examDate){const n=Math.ceil((new Date(S.settings.examDate+"T00:00:00")-new Date())/864e5);cd=n>=0?`Faltan <b>${n}</b> días para tu examen.`:"La fecha del examen ya pasó."}
+ view.innerHTML=`<h1>Entrena para el IELTS</h1><p class="mute" style="max-width:62ch">Listening, Reading, Writing y Speaking con los tipos de pregunta reales, audio, dictado por voz, corrección con IA por criterios oficiales y simulacros. Módulo: <b>${S.settings.module==="general"?"General Training":"Academic"}</b> (cámbialo en Plan de hoy › Ajustes). Tu progreso se guarda ${syncState==="cloud"?"en tu cuenta":"en este navegador"}.</p>
+ ${capsNote()}
+ <div class="card"><div class="hero"><div class="big"><b>${overall??"—"}</b><span class="mute">${overall?`Banda estimada · ${CEFR[overall]}`:"Aún sin datos"}</span></div>
+ <div class="ruler"><div class="scale"><span></span><div class="ticks">${[1,2,3,4,5,6,7,8,9].map(n=>`<span>${n}</span>`).join("")}</div></div>
+ ${secs.map((s,i)=>`<div class="row"><b>${SECS[s].name}</b><div class="track"><div class="fill" style="width:${bands[i]?pos(bands[i]):0}"></div><div class="target" style="left:${pos(tgt)}" title="Meta ${tgt}"></div></div><span class="val">${bands[i]??"—"}</span></div>`).join("")}
+ <p class="small mute" style="margin:6px 0 0"><span style="color:var(--red)">┆</span> Tu meta: banda ${tgt}. Estimación con tus últimos 25 ejercicios por sección.</p></div></div></div>
+ <div class="grid"><div class="card"><h3>Recomendado ahora</h3><p><b>${TASKS[rec.t].name}</b> <span class="tag">${SECS[TASKS[rec.t].sec].name}</span></p><p class="mute small">${rec.n?`Es tu tarea más floja (${Math.round(rec.avg*100)}% en los últimos intentos).`:"Todavía no la has practicado."}</p><div class="actions"><button class="btn primary" data-rec>Practicar</button><a class="btn" href="#simulacro">Hacer simulacro</a></div></div>
+ <div class="card"><h3>Actividad · últimos 14 días</h3><p class="small mute">${S.attempts.length} ejercicios en total · racha de ${streak} ${streak===1?"día":"días"}</p><div class="bars">${days.map(n=>`<div class="${n?"":"z"}" style="height:${Math.max(4,n/mx*100)}%" title="${n} ejercicios"></div>`).join("")}</div></div>
+ <div class="card"><h3>Plan de hoy</h3>${(()=>{const P=todayPlan(),m=minsOn(dKey(Date.now()));return`<div style="display:flex;gap:14px;align-items:center"><div style="flex:none">${ring(m/P.goal,84)}</div><p style="margin:0"><b>${Math.round(m)} de ${P.goal} min</b><br><span class="small mute">${P.items.filter(x=>x.done).length}/${P.items.length} ejercicios · racha ${goalStreak()}</span></p></div>`})()}<div class="actions"><a class="btn primary" href="#hoy">Ir al plan</a></div><label class="small" style="display:block;margin-top:10px">Banda meta <select data-tg>${[5,5.5,6,6.5,7,7.5,8,8.5].map(b=>`<option ${b===tgt?"selected":""}>${b}</option>`).join("")}</select></label><p class="small mute" style="margin-top:6px">${cd||"Añade la fecha del examen en el plan de hoy."}</p></div></div>
+ <div class="card"><h2>Formato del examen</h2><p class="mute small">≈2 h 45 min. Listening, Reading y Writing el mismo día y sin descanso; el Speaking puede ser el mismo día o hasta 7 días antes o después. Desde mediados de 2026 se presenta en computador (en algunos países puedes escribir el Writing a mano). La banda global es el promedio de las cuatro secciones, redondeado al medio punto.</p><div class="scroll"><table class="stack"><thead><tr><th>Sección</th><th>Contenido</th><th>Tiempo</th><th>Preguntas</th></tr></thead><tbody>${secs.map(s=>`<tr><td><b>${SECS[s].name}</b></td><td>${esc(SECS[s].desc)}</td><td class="n">${SECS[s].time}</td><td class="n">${SECS[s].items}</td></tr>`).join("")}</tbody></table></div>
+ <p class="small mute" style="margin-top:12px">Equivalencias aproximadas: 8.5–9 ≈ C2 · 7–8 ≈ C1 · 5.5–6.5 ≈ B2 · 4–5 ≈ B1. Muchas universidades piden 6.5 global (a veces con mínimo por sección); verifica el requisito de tu programa o visa.</p></div>
+ <details class="card"><summary>Datos y respaldo</summary><p class="small">Puedes copiar tu progreso como texto para guardarlo o pasarlo a otro dispositivo.</p><div class="actions"><button class="btn" data-cp>Copiar progreso</button><button class="btn" data-im>Importar progreso</button><button class="btn" data-rs style="color:var(--red)">Borrar todo</button></div><textarea data-io hidden placeholder="Pega aquí el texto copiado y pulsa Importar de nuevo"></textarea><p class="small" data-msg></p></details>`;
+ $("[data-rec]").onclick=()=>startPractice(rec.t);
+ $("[data-tg]").onchange=e=>{S.settings.target=+e.target.value;save();render()};
+  $("[data-cp]").onclick=()=>{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>$("[data-msg]").textContent="Copiado.",()=>{const io=$("[data-io]");io.hidden=false;io.value=JSON.stringify(S);io.select();$("[data-msg]").textContent="Copia el texto manualmente."})};
+ $("[data-im]").onclick=()=>{const io=$("[data-io]");if(io.hidden||!io.value.trim()){io.hidden=false;io.value="";io.focus();return}try{const d=JSON.parse(io.value);if(!Array.isArray(d.attempts))throw 0;S=Object.assign(DEF(),d);fixS();save();render()}catch(e){$("[data-msg]").textContent="El texto no es válido."}};
+ let armed=false;$("[data-rs]").onclick=e=>{if(!armed){armed=true;e.target.textContent="Pulsa otra vez para confirmar";return}S=DEF();fixS();save();render()};
+}
+function vSection(sec){const s=SECS[sec];
+ view.innerHTML=`<h1>${s.name}</h1><p class="mute" style="max-width:62ch">${s.desc} <span class="tag">${s.time}</span> <span class="tag">${s.items}</span></p>${capsNote()}
+ <div class="grid">${s.tasks.map(t=>{const T=TASKS[t],st=taskStats(t),n=pool(t).length;return`<div class="card task"><h3>${T.name}</h3><p class="mute small" style="margin:0">${T.es}</p>
+ <div class="meta">${T.mod?`<span class="tag">${T.mod==="academic"?"Academic":"General Training"}</span>`:""}<span class="tag">${n} ejercicios</span><span class="tag">${st.n?`${st.n} intentos · ${Math.round(st.avg*100)}%`:"sin intentos"}</span>${st.n?`<span class="tag">banda ≈ ${band(st.avg,T.sec)}</span>`:""}</div>
+ <div class="actions" style="margin-top:6px"><button class="btn primary" data-p="${t}">Practicar</button>${aiOn()?`<button class="btn hl" data-g="${t}">${ICON.spark}Generar nuevo con IA</button>`:""}</div>
+ <details><summary>Estrategias</summary><ul>${T.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></div>`}).join("")}</div>`;
+ $$("[data-p]").forEach(b=>b.onclick=()=>startPractice(b.dataset.p));$$("[data-g]").forEach(b=>b.onclick=()=>generate(b.dataset.g,b));
+}
+function startPractice(t,item,plan){cleanup();curView="practice";const T=TASKS[t];item=item||(t==="vocabq"?{}:nextItem(t));let el0=0;
+ const backHref=plan?"#hoy":"#"+(SECS[T.sec]?T.sec:"vocabulario"),backName=plan?"Plan de hoy":(SECS[T.sec]?SECS[T.sec].name:"Vocabulario");
+ view.innerHTML=`<div class="ph"><a class="btn" href="${backHref}" data-back>← ${backName}</a><h2>${T.name}</h2>${plan?`<span class="tag">Plan de hoy · ${plan.idx+1}/${plan.total}</span>`:""}<span class="clock" data-el>0:00</span></div><div data-run></div><div data-res></div>`;
+ $("[data-back]").onclick=e=>{if(location.hash===backHref){e.preventDefault();render()}};
+ const tick=setInterval(()=>{const c=$("[data-el]");if(!c)return clearInterval(tick);c.textContent=fmt(++el0)},1000);
+ const ctx={exam:false,finish:(score,label)=>{clearInterval(tick);record(t,score,{dur:el0});const b=band(score,T.sec);
+  let nx=null;if(plan){const P=S.daily[plan.day];if(P&&P.items[plan.idx]){P.items[plan.idx].done=true;P.items[plan.idx].s=score;save()}nx=P?P.items.findIndex(x=>!x.done):-1}
+  const planBtns=plan?(nx>=0?`<button class="btn primary" data-pn>Siguiente del plan</button><a class="btn" href="#hoy">Ver plan</a>`:`<a class="btn primary" href="#hoy">Plan completado · ver resumen</a>`):"";
+  $("[data-res]").innerHTML=`<div class="result"><b>${esc(label)}</b>${SECS[T.sec]?`<span>Equivale a banda ≈ <b style="font-size:20px">${b}</b> (${CEFR[b]})</span>`:""}<span style="flex:1"></span>${plan?planBtns:`<button class="btn primary" data-nx>Siguiente ejercicio</button><button class="btn" data-ag>Repetir este</button>${aiOn()&&GEN[t]?`<button class="btn hl" data-gn>${ICON.spark}Nuevo con IA</button>`:""}`}</div>`;
+  const pn=$("[data-pn]");if(pn)pn.onclick=()=>startPlanItem(plan.day,nx);
+  const nb=$("[data-nx]");if(nb){nb.onclick=()=>startPractice(t);$("[data-ag]").onclick=()=>startPractice(t,item)}const g=$("[data-gn]");if(g)g.onclick=()=>generate(t,g);
+  $("[data-res]").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"})}};
+ handle=RUN[t]($("[data-run]"),item,ctx);window.scrollTo(0,0)}
+
+/* ===================== DAILY PLAN ===================== */
+const distract=v=>{const same=shuffle(VOCAB.filter(x=>x!==v&&x[1]===v[1]&&x[3]!==v[3])),other=shuffle(VOCAB.filter(x=>x!==v&&x[1]!==v[1]));return same.concat(other).slice(0,3).map(x=>x[3])};
+const EST={l1:6,l2:6,l3:7,l4:7,acad:20,gt:12,tfng:5,task1a:20,task1g:20,task2:40,sp1:5,sp2:5,sp3:6,vocabq:5,vocab:5,mock:60};
+const dKey=d=>{d=new Date(d);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const minsOn=key=>S.attempts.filter(a=>dKey(a.d)===key).reduce((m,a)=>m+(a.dur!=null?a.dur/60:(EST[a.t]||4)),0);
+const goalOf=key=>(S.daily[key]&&S.daily[key].goal)||+S.settings.goalMin||30;
+function examDays(){if(!S.settings.examDate)return null;return Math.ceil((new Date(S.settings.examDate+"T00:00:00")-new Date().setHours(0,0,0,0))/864e5)}
+function goalStreak(){let n=0;const d=new Date();if(minsOn(dKey(d))<goalOf(dKey(d)))d.setDate(d.getDate()-1);while(minsOn(dKey(d))>=goalOf(dKey(d))&&n<999){n++;d.setDate(d.getDate()-1)}return n}
+function weekDays(){const d=new Date();const dow=(d.getDay()+6)%7;let n=0;for(let k=0;k<=dow;k++){const x=new Date();x.setDate(x.getDate()-k);if(minsOn(dKey(x))>=goalOf(dKey(x)))n++}return n}
+function makePlan(goal){
+ const secs=Object.keys(SECS),cnt={},items=[{t:"vocabq",done:false}];let tot=EST.vocabq;const used={};
+ const weak=sec=>{const v=secScore(sec);return v==null?.65:1-v+.15};
+ const pickTask=sec=>{const ts=SECS[sec].tasks.filter(modOK).sort((a,b)=>{const A=taskStats(a),B=taskStats(b);return((A.n?A.avg:-.2)+(used[a]||0)*.6+Math.random()*.15)-((B.n?B.avg:-.2)+(used[b]||0)*.6+Math.random()*.15)});
+  const fit=ts.find(t=>EST[t]<=Math.max(6,goal-tot+3));return fit||ts.sort((a,b)=>EST[a]-EST[b])[0]};
+ const days=examDays();const order=secs.slice().sort((a,b)=>weak(b)-weak(a));
+ if(goal>=60)order.forEach(sec=>{const t=pickTask(sec);items.push({t,done:false});used[t]=(used[t]||0)+1;cnt[sec]=(cnt[sec]||0)+1;tot+=EST[t]});
+ let guard=0;while(tot<goal&&items.length<12&&guard++<40){const sec=secs.slice().sort((a,b)=>weak(b)/(1+(cnt[b]||0))-weak(a)/(1+(cnt[a]||0)))[0];const t=pickTask(sec);items.push({t,done:false});used[t]=(used[t]||0)+1;cnt[sec]=(cnt[sec]||0)+1;tot+=EST[t]}
+ const first=items.shift();items.sort((a,b)=>secs.indexOf(TASKS[a.t].sec)-secs.indexOf(TASKS[b.t].sec));items.unshift(first);
+ return{goal,items,mockHint:days!=null&&days>=0&&days<=14}}
+function todayPlan(){const k=dKey(Date.now());if(!S.daily[k]){S.daily[k]=makePlan(+S.settings.goalMin||30);const keys=Object.keys(S.daily).sort();if(keys.length>60)keys.slice(0,keys.length-60).forEach(x=>delete S.daily[x]);save()}return S.daily[k]}
+function startPlanItem(day,idx){const P=S.daily[day];if(!P||!P.items[idx])return render();startPractice(P.items[idx].t,null,{day,idx,total:P.items.length})}
+RUN.vocabq=(el,item,ctx)=>{const box=w=>S.vocab[w]||0;const mn=Math.min(...VOCAB.map(v=>box(v[0])));
+ const pick=shuffle(VOCAB.filter(v=>box(v[0])<=mn+1)).concat(shuffle(VOCAB)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,10);
+ const qs=pick.map(v=>({q:`"${v[0]}" (${v[1]})`,o:[v[3],...distract(v)],why:v[2],w:v[0]}));
+ const m=mcq(qs);el.innerHTML=`<div class="card"><p class="inst">Elige el significado en español de cada palabra.</p>${m.html}<div class="actions"><button class="btn primary" data-go>Comprobar</button></div></div>`;m.bind(el);
+ const submit=()=>{const ok=m.check(el,!ctx.exam);$$(".q",el).forEach((qe,i)=>{const sel=$(".opt.sel",qe);const w=qs[i].w;S.vocab[w]=sel&&sel.dataset.o==="0"?Math.min(4,box(w)+1):0});save();$("[data-go]",el).remove();ctx.finish(ok/qs.length,`${ok}/${qs.length} correctas`)};
+ $("[data-go]",el).onclick=submit;return{submit}};
+const ring=(p,size=150)=>{const r=size/2-12,c=2*Math.PI*r,f=Math.min(1,p);return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${Math.round(p*100)}% de la meta"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${p>=1?"var(--ok)":"var(--blue)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`};
+function phase(){const d=examDays();if(d==null)return["Sin fecha de examen","Añade la fecha en Ajustes y el plan se ajusta a tu fase de preparación."];
+ if(d<0)return["Examen realizado","Actualiza la fecha si vas a presentarlo de nuevo."];
+ if(d<=14)return["Fase 3 · Recta final",`Faltan ${d} días. Haz un simulacro completo cada 3 o 4 días, repasa tus errores y duerme bien la noche anterior.`];
+ if(d<=60)return["Fase 2 · Práctica intensiva",`Faltan ${d} días. Practica con tiempo, haz un simulacro de sección cada semana y prioriza tu sección más débil.`];
+ return["Fase 1 · Fundamentos",`Faltan ${d} días. Construye vocabulario y precisión; no te preocupes aún por la velocidad.`]}
+async function scheduleReminder(){if(!LN)return"";try{await LN.cancel({notifications:[{id:7}]})}catch(e){}if(!S.settings.remind)return"Recordatorio desactivado.";
+ try{let p=await LN.checkPermissions();if(p.display!=="granted")p=await LN.requestPermissions();if(p.display!=="granted")return"Sin permiso para notificaciones.";
+  const[h,m]=S.settings.remind.split(":").map(Number);await LN.schedule({notifications:[{id:7,title:"Hora de practicar IELTS",body:`Tu meta de hoy: ${S.settings.goalMin} minutos. ¡Sigue tu racha!`,schedule:{on:{hour:h,minute:m},allowWhileIdle:true}}]});return`Recordatorio diario a las ${S.settings.remind}.`}catch(e){return"No se pudo programar el recordatorio."}}
+function vToday(){const P=todayPlan(),k=dKey(Date.now()),mins=minsOn(k),goal=P.goal,pct=mins/goal,next=P.items.findIndex(x=>!x.done),done=P.items.filter(x=>x.done).length;
+ const [ph,phd]=phase(),streak=goalStreak(),wk=weekDays(),dw=+S.settings.daysWeek||5;
+ const cells=[...Array(28)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-27+i);const kk=dKey(d),m=minsOn(kk),g=goalOf(kk),r=m/g;return`<i title="${d.toLocaleDateString("es")}: ${Math.round(m)} min" style="background:${m===0?"var(--line)":r>=1?"var(--ok)":"var(--blue)"};opacity:${m===0?1:r>=1?1:.35+.5*r}"></i>`}).join("");
+ const fmtDate=new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});
+ view.innerHTML=`<h1>Plan de hoy</h1><p class="mute" style="text-transform:capitalize">${fmtDate}</p>
+ <div class="card"><div class="hero" style="grid-template-columns:minmax(0,170px) minmax(0,1fr)"><div style="position:relative;display:grid;place-items:center">${ring(pct)}<div style="position:absolute;text-align:center"><b style="font:700 30px Lexend,sans-serif">${Math.round(mins)}</b><br><span class="small mute">de ${goal} min</span></div></div>
+ <div><h2 style="margin-bottom:6px">${pct>=1?"¡Meta de hoy cumplida!":next<0?"Plan terminado":`Te faltan ${Math.max(0,Math.ceil(goal-mins))} minutos`}</h2>
+ <p class="mute">${done} de ${P.items.length} ejercicios del plan · racha de ${streak} ${streak===1?"día":"días"} cumpliendo la meta · esta semana ${wk}/${dw} días</p>
+ <div class="actions">${next>=0?`<button class="btn primary" data-start>${done?"Continuar el plan":"Empezar el plan"}</button>`:`<button class="btn primary" data-more>Agregar 10 minutos más</button>`}${!done?`<button class="btn" data-regen>Cambiar plan</button>`:""}</div></div></div></div>
+ <div class="two"><div class="card"><h3>Ejercicios de hoy</h3>${P.mockHint?`<p class="why">Estás en la recta final: además del plan, haz un <a href="#simulacro">simulacro</a> cada 3 o 4 días.</p>`:""}
+ <div>${P.items.map((x,i)=>{const T=TASKS[x.t];return`<div class="q" style="display:flex;gap:12px;align-items:center"><span class="bub" style="${x.done?"background:var(--ok);border-color:var(--ok);color:#fff":i===next?"border-color:var(--blue);color:var(--blue)":""}">${x.done?"✓":i+1}</span><div style="flex:1"><b>${T.name}</b><br><span class="small mute">${SECS[T.sec]?SECS[T.sec].name:"Vocabulario"} · ~${EST[x.t]} min${x.done&&x.s!=null?` · ${Math.round(x.s*100)}%`:""}</span></div>${!x.done?`<button class="btn" data-i="${i}" style="min-height:40px">${i===next?"Empezar":"Hacer"}</button>`:""}</div>`}).join("")}</div></div>
+ <div><div class="card"><h3>${ph}</h3><p class="small">${phd}</p></div>
+ <div class="card"><h3>Últimas 4 semanas</h3><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">${cells}</div><p class="small mute" style="margin-top:8px">Verde: meta cumplida · azul: practicaste algo · gris: sin práctica.</p></div></div></div>
+ <div class="card"><h3>Ajustes del plan</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))">
+ <label class="small">Módulo<br><select data-s="module"><option value="academic" ${S.settings.module!=="general"?"selected":""}>Academic</option><option value="general" ${S.settings.module==="general"?"selected":""}>General Training</option></select></label>
+ <label class="small">Meta diaria<br><select data-s="goalMin">${[10,15,20,30,45,60,90].map(m=>`<option value="${m}" ${m==S.settings.goalMin?"selected":""}>${m} minutos</option>`).join("")}</select></label>
+ <label class="small">Días de estudio por semana<br><select data-s="daysWeek">${[3,4,5,6,7].map(m=>`<option ${m==S.settings.daysWeek?"selected":""}>${m}</option>`).join("")}</select></label>
+ <label class="small">Fecha del examen<br><input type="date" data-s="examDate" value="${esc(S.settings.examDate)}"></label>
+ ${LN?`<label class="small">Recordatorio diario<br><input type="time" data-s="remind" value="${esc(S.settings.remind)}" style="font:16px inherit;min-height:40px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)"></label>`:""}</div>
+ <p class="small mute" data-rm>La nueva meta se aplica desde el plan de mañana (o pulsa «Cambiar plan» si aún no empiezas el de hoy).</p>
+ ${IS_APP?`<h3 style="margin-top:18px">Corrección con IA (opcional)</h3><p class="small mute">Para que la app evalúe tus textos y entrevistas y genere ejercicios nuevos, pega tu clave de API de Anthropic (console.anthropic.com). Se guarda solo en este teléfono y el uso se cobra a tu cuenta de API.</p>
+ <div class="actions"><input type="password" data-k placeholder="sk-ant-…" value="${esc(S.settings.apiKey)}" style="flex:1;min-width:200px;font:16px inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)"><select data-s="model"><option value="claude-sonnet-5-5" ${S.settings.model==="claude-sonnet-5-5"?"selected":""}>Sonnet (recomendado)</option><option value="claude-haiku-5-5" ${S.settings.model==="claude-haiku-5-5"?"selected":""}>Haiku (más económico)</option><option value="claude-opus-5-5" ${S.settings.model==="claude-opus-5-5"?"selected":""}>Opus (más preciso)</option></select><button class="btn" data-ks>Guardar clave</button></div><p class="small" data-km></p>`:""}</div>`;
+ const st=$("[data-start]");if(st)st.onclick=()=>startPlanItem(k,next);
+ $$("[data-i]").forEach(b=>b.onclick=()=>startPlanItem(k,+b.dataset.i));
+ const rg=$("[data-regen]");if(rg)rg.onclick=()=>{S.daily[k]=makePlan(+S.settings.goalMin||30);save();render()};
+ const mo=$("[data-more]");if(mo)mo.onclick=()=>{const extra=makePlan(10).items.slice(1);P.items.push(...extra);P.goal=goal+10;save();render()};
+ $$("[data-s]").forEach(inp=>inp.onchange=async()=>{const f=inp.dataset.s;S.settings[f]=["goalMin","daysWeek"].includes(f)?+inp.value:inp.value;save();
+  if(f==="remind"||f==="goalMin"){const msg=await scheduleReminder();if(f==="remind"){$("[data-rm]").textContent=msg;return}}if(f!=="model")render()});
+ const ks=$("[data-ks]");if(ks)ks.onclick=async()=>{S.settings.apiKey=$("[data-k]").value.trim();save();const km=$("[data-km]");if(!S.settings.apiKey){km.textContent="Clave eliminada.";return}km.innerHTML=`<span class="spin"></span> Probando la clave…`;
+  try{const r=await askJSON('Return {"ok": true}');km.textContent=r&&r.ok?"Clave válida. La IA ya está activa.":"La clave respondió de forma inesperada."}catch(e){km.textContent=e&&e.code==="bad_key"?"La clave no es válida.":"No se pudo conectar; revisa tu conexión a internet."}}}
+
+/* vocab */
+let vq=null;
+function vVocab(){const box=w=>S.vocab[w]||0;const counts=[0,0,0,0,0];VOCAB.forEach(v=>counts[Math.min(4,box(v[0]))]++);
+ view.innerHTML=`<h1>Vocabulario académico</h1><p class="mute" style="max-width:62ch">${VOCAB.length} palabras frecuentes en textos universitarios. Las tarjetas usan repetición espaciada: lo que no sabes vuelve más seguido.</p>
+ <div class="boxes" style="margin-bottom:18px">${["Nuevas","Caja 1","Caja 2","Caja 3","Dominadas"].map((l,i)=>`<span>${l}<b>${counts[i]}</b></span>`).join("")}</div>
+ <div class="two"><div><div class="card flash" data-fc tabindex="0"></div><div class="actions" data-fa></div></div><div class="card"><h3>Prueba rápida</h3><p class="small mute">10 preguntas: elige el significado en español.</p><div data-qz><button class="btn primary" data-qs>Empezar prueba</button></div></div></div>`;
+ let cur=null,flipped=false;
+ function pick(){const mn=Math.min(...VOCAB.map(v=>box(v[0])));const c=VOCAB.filter(v=>box(v[0])<=mn+1);let n;do{n=c[Math.random()*c.length|0]}while(c.length>1&&n===cur);cur=n;flipped=false;draw()}
+ function draw(){const fc=$("[data-fc]");fc.innerHTML=flipped?`<div><div class="w">${esc(cur[0])}</div><p>${esc(cur[2])}</p><p style="font-size:22px"><b>${esc(cur[3])}</b></p></div>`:`<div><div class="w">${esc(cur[0])}</div><p class="mute">${esc(cur[1])} · toca para ver el significado</p></div>`;
+  $("[data-fa]").innerHTML=flipped?`<button class="btn" data-no>No la sabía</button><button class="btn primary" data-si>La sabía</button>`:`<button class="btn" data-fl>Voltear</button>${canAudio()?`<button class="btn" data-sp>${ICON.spk}Pronunciar</button>`:""}`;
+  const f=()=>{flipped=!flipped;draw()};fc.onclick=f;fc.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();f()}};
+  const fl=$("[data-fl]");if(fl)fl.onclick=f;const sp=$("[data-sp]");if(sp)sp.onclick=()=>speak([{v:0,t:cur[0]}],.9).catch(()=>{});
+  const no=$("[data-no]");if(no){no.onclick=()=>{S.vocab[cur[0]]=0;save();pick()};$("[data-si]").onclick=()=>{S.vocab[cur[0]]=Math.min(4,box(cur[0])+1);save();pick()}}}
+ pick();
+ $("[data-qs]").onclick=()=>{const qs=shuffle(VOCAB).slice(0,10).map(v=>({q:`"${v[0]}" (${v[1]})`,o:[v[3],...distract(v)],why:v[2]}));const m=mcq(qs);const z=$("[data-qz]");
+  z.innerHTML=m.html+`<div class="actions"><button class="btn primary" data-ck>Comprobar</button></div><p data-out></p>`;m.bind(z);
+  $("[data-ck]").onclick=()=>{const ok=m.check(z,true);$("[data-ck]").remove();record("vocab",ok/10);$("[data-out]").innerHTML=`<b>${ok}/10</b> correctas. <button class="btn" data-again>Otra prueba</button>`;$("[data-again]").onclick=()=>render()}}}
+
+/* mock */
+let mockTimer=null;
+const MOCK={full:{name:"Simulacro completo",desc:"Las 4 secciones como en el examen real (~2 h 45 min).",plan:[["listening",["l1","l2","l3","l4"],30],["reading",["READ","READ","READ"],60],["writing",["T1","task2"],60],["speaking",["sp1","sp2","sp3"],14]]},
+mini:{name:"Mini simulacro",desc:"Una muestra de cada sección (~80 min).",plan:[["listening",["l1","l4"],15],["reading",["READ"],20],["writing",["task2"],40],["speaking",["sp1","sp2"],8]]},
+listening:{name:"Solo Listening",desc:"4 partes · 30 min",plan:[["listening",["l1","l2","l3","l4"],30]]},
+reading:{name:"Solo Reading",desc:"3 textos · 60 min",plan:[["reading",["READ","READ","READ"],60]]},
+writing:{name:"Solo Writing",desc:"Task 1 + Task 2 · 60 min",plan:[["writing",["T1","task2"],60]]},
+speaking:{name:"Solo Speaking",desc:"3 partes · 14 min",plan:[["speaking",["sp1","sp2","sp3"],14]]}};
+const RES=t=>t==="READ"?(S.settings.module==="general"?"gt":"acad"):t==="T1"?(S.settings.module==="general"?"task1g":"task1a"):t;
+function vMock(){const past=S.attempts.filter(a=>a.t==="mock").slice(-6).reverse();
+ view.innerHTML=`<h1>Simulacro</h1><p class="mute" style="max-width:62ch">Condiciones de examen: tiempo por sección, el audio suena una sola vez y no ves las respuestas hasta el final. Al terminar recibes tu banda estimada por sección y la global. En Writing, la Task 2 cuenta el doble.</p>${capsNote()}
+ <div class="grid">${Object.entries(MOCK).map(([k,m])=>`<div class="card"><h3>${m.name}</h3><p class="mute small">${m.desc}</p><button class="btn ${k==="full"?"primary":""}" data-m="${k}">Comenzar</button></div>`).join("")}</div>
+ ${past.length?`<div class="card"><h3>Simulacros anteriores</h3><div class="scroll"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Banda</th></tr></thead><tbody>${past.map(p=>`<tr><td>${new Date(p.d).toLocaleDateString("es")}</td><td>${esc(MOCK[p.k]?MOCK[p.k].name:"")}</td><td class="n"><b>${esc(p.b??"—")}</b></td></tr>`).join("")}</tbody></table></div></div>`:""}`;
+ $$("[data-m]").forEach(b=>b.onclick=()=>runMock(b.dataset.m))}
+function runMock(k){cleanup();curView="practice";const M=MOCK[k];const queue=[];M.plan.forEach(([sec,ts,min])=>ts.forEach(t=>queue.push({sec,t:RES(t),min})));
+ const results=[];let qi=0,curSec=null,left=0,expired=null;
+ view.innerHTML=`<div class="ph"><h2 data-st></h2><span class="small mute" data-pg></span><span class="clock" data-ck></span><button class="btn" data-ab>Abandonar</button></div><div data-run></div>`;
+ let ab=false;$("[data-ab]").onclick=e=>{if(!ab){ab=true;e.target.textContent="¿Seguro? Pulsa otra vez";return}cleanup();render()};
+ function next(){
+  while(qi<queue.length&&queue[qi].sec===expired){results.push({...queue[qi],s:0,raw:0,of:["listening","reading"].includes(queue[qi].sec)?10:0,label:"Sin tiempo"});qi++}
+  if(qi>=queue.length)return finish();
+  const q=queue[qi];
+  if(q.sec!==curSec){curSec=q.sec;left=q.min*60;expired=null;clearInterval(mockTimer);mockTimer=setInterval(()=>{left--;const c=$("[data-ck]");if(c){c.textContent=fmt(left);c.classList.toggle("low",left<=60)}if(left<=0){clearInterval(mockTimer);expired=curSec;toast("Se acabó el tiempo de "+SECS[curSec].name);handle&&handle.submit&&handle.submit()}},1000);$("[data-ck]").textContent=fmt(left)}
+  $("[data-st]").textContent=SECS[q.sec].name+" · "+TASKS[q.t].name;$("[data-pg]").textContent=`Tarea ${qi+1} de ${queue.length}`;
+  const item=nextItem(q.t);let doneOnce=false;const t0=Date.now();stopSpeak();if(handle&&handle.cleanup)handle.cleanup();
+  const ctx={exam:true,finish:(s,label,extra)=>{if(doneOnce)return;doneOnce=true;results.push({...q,s,label,fb:extra&&extra.fb,raw:extra&&extra.raw,of:extra&&extra.of});record(q.t,s,{dur:Math.round((Date.now()-t0)/1000)});qi++;
+   const run=$("[data-run]");run.insertAdjacentHTML("beforeend",`<div class="actions"><button class="btn primary" data-cn>Continuar</button><span class="small mute">Respuesta registrada.</span></div>`);$("[data-cn]",run).onclick=next;
+   if(expired===q.sec)next()}};
+  handle=RUN[q.t]($("[data-run]"),item,ctx);window.scrollTo(0,0)}
+ function finish(){clearInterval(mockTimer);stopSpeak();const secs=M.plan.map(p=>p[0]);
+  const per=secs.map(s=>{const r=results.filter(x=>x.sec===s);if(s==="listening"||s==="reading"){const of=r.reduce((a,b)=>a+(b.of||0),0);if(of)return r.reduce((a,b)=>a+(b.raw||0),0)/of}const w=x=>x.t==="task2"?2:1;return r.reduce((a,b)=>a+b.s*w(b),0)/r.reduce((a,b)=>a+w(b),0)});const bands=per.map((p,i)=>band(p,secs[i]));const ov=roundHalf(bands.reduce((a,b)=>a+b,0)/bands.length);
+  record("mock",per.reduce((a,b)=>a+b,0)/per.length,{k,b:ov});curView="mockres";
+  view.innerHTML=`<h1>Resultado del simulacro</h1><div class="card"><div class="hero"><div class="big"><b>${ov}</b><span class="mute">Banda global estimada · ${CEFR[ov]}</span></div><div>${secs.map((s,i)=>`<div class="row"><b>${SECS[s].name}</b><div class="track"><div class="fill" style="width:${(Math.max(0,bands[i]-1)/8*100).toFixed(1)}%"></div><div class="target" style="left:${(((+S.settings.target||6.5)-1)/8*100).toFixed(1)}%"></div></div><span class="val">${bands[i]}</span></div>`).join("")}</div></div></div>
+  <div class="card"><h3>Detalle por tarea</h3><div class="scroll"><table><thead><tr><th>Sección</th><th>Tarea</th><th>Resultado</th></tr></thead><tbody>${results.map(r=>`<tr><td>${SECS[r.sec].name}</td><td>${TASKS[r.t].name}</td><td class="n">${esc(r.label)}</td></tr>`).join("")}</tbody></table></div></div>
+  ${results.filter(r=>r.fb).map(r=>`<details class="card"><summary>Retroalimentación: ${TASKS[r.t].name}</summary>${renderFeedback(r.fb)}</details>`).join("")}
+  <div class="actions"><a class="btn primary" href="#inicio">Ir al inicio</a><button class="btn" data-again>Otro simulacro</button></div>`;
+  $("[data-again]").onclick=()=>{location.hash==="#simulacro"?render():location.hash="#simulacro"};window.scrollTo(0,0)}
+ next()}
+
+render();
+}
+</script>
+</body>
+</html>
