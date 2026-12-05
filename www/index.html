@@ -117,6 +117,13 @@ textarea{width:100%;min-height:220px;font:17px/1.6 "Atkinson Hyperlegible",sans-
 .spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
 .mic.rec{background:var(--red);border-color:var(--red);color:#fff}
 .steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.steps i{width:28px;height:6px;border-radius:3px;background:var(--line)}.steps i.d{background:var(--blue)}.steps i.c{background:var(--hl)}
+.grid label select{width:100%;max-width:100%}
+.scen.sel{border-color:var(--blue);background:var(--hls)}
+.chatwrap{padding:12px}.chat{display:flex;flex-direction:column;gap:12px;max-height:60vh;min-height:240px;overflow-y:auto;padding:6px}
+.msg{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:88%}.msg.tutor{flex-direction:row;flex-wrap:wrap}.msg .av{flex:none}
+.msg.you{align-self:flex-end;align-items:flex-end}.bub2{padding:10px 14px;border-radius:16px;font-size:17px;line-height:1.45;max-width:100%}
+.msg.tutor .bub2{background:light-dark(#eef2f7,#222a36);border-top-left-radius:4px;flex:1;min-width:0}.msg.you .bub2{background:var(--blue);color:light-dark(#fff,#0d1330);border-top-right-radius:4px}
+.msg.typing .bub2{opacity:.6}.cc{padding:8px 12px;border-radius:10px;background:var(--hls);border-left:4px solid var(--hl);font-size:15px;max-width:100%}.msg.tutor .cc{margin-left:44px}.cc.ok{border-left-color:var(--ok);background:var(--oks)}
 .grp{margin-bottom:22px}.gh{font:700 13px Lexend,sans-serif;color:var(--blue);margin:0 0 2px}
 .box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0 12px;font-size:15px;display:grid;gap:4px}.box b{display:inline-block;min-width:2.2em;color:var(--blue)}
 .mrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mrow select{min-width:120px}
@@ -136,7 +143,7 @@ footer{font-size:13px;color:var(--mute);padding:24px 0 40px;border-top:1px solid
 <header><div class="wrap">
 <a class="brand" href="#inicio"><i>9</i>Entrenador IELTS</a>
 <nav id="nav">
-<a href="#inicio">Inicio</a><a href="#hoy">Plan de hoy</a><a href="#reading">Reading</a><a href="#listening">Listening</a><a href="#writing">Writing</a><a href="#speaking">Speaking</a><a href="#vocabulario">Vocabulario</a><a href="#simulacro">Simulacro</a>
+<a href="#inicio">Inicio</a><a href="#hoy">Plan de hoy</a><a href="#tutor">Tutor</a><a href="#reading">Reading</a><a href="#listening">Listening</a><a href="#writing">Writing</a><a href="#speaking">Speaking</a><a href="#vocabulario">Vocabulario</a><a href="#simulacro">Simulacro</a>
 </nav></div></header>
 <main><div class="wrap" id="view"></div></main>
 <footer><div class="wrap">Práctica basada en el formato del IELTS (Academic y General Training): Listening 30 min, Reading 60 min, Writing 60 min y Speaking 11–14 min; bandas de 0 a 9. Contenido original para entrenamiento: no es material oficial ni está afiliado a IELTS, British Council, IDP o Cambridge University Press & Assessment. Las bandas son estimaciones aproximadas.</div></footer>
@@ -468,6 +475,7 @@ sp2:{sec:"speaking",name:"Part 2 · Long turn (cue card)",es:"1 minuto para prep
 vocabq:{sec:"vocab",name:"Vocabulario",es:"10 preguntas de vocabulario académico (repetición espaciada).",tips:[]},
 sp3:{sec:"speaking",name:"Part 3 · Discussion",es:"Preguntas más abstractas relacionadas con la Parte 2 (unos 45–60 s por respuesta).",tips:["Generaliza: habla de la sociedad, no solo de ti.","Compara pasado/presente/futuro y considera distintos puntos de vista.","Usa expresiones de opinión y matiz: «It depends on…», «To some extent…»."]}};
 const modOK=t=>!TASKS[t]||!TASKS[t].mod||TASKS[t].mod===(S.settings.module||"academic");
+const TUTOR_EXAM={id:"exam",name:"Speaking IELTS (examinador)",es:"Simula las partes 1 y 3 del Speaking con un examinador.",ai:"You are a friendly but professional IELTS Speaking examiner. First conduct Part 1: ask about four short questions on familiar topics (home, work or studies, free time). Then move on to Part 3-style discussion questions on a broader related theme. Ask one question at a time and keep your own turns short. After about eight questions, close the test politely.",end:"Thank you. That is the end of the speaking test.",script:()=>{const a=BANK.sp1[Math.random()*BANK.sp1.length|0],b=BANK.sp3[Math.random()*BANK.sp3.length|0];return a.qs.map(q=>O(q,10)).concat(b.qs.slice(0,2).map(q=>O(q,25)))}};
 /* ===================== HELPERS ===================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -485,7 +493,7 @@ const roundHalf=x=>Math.round(x*2)/2;
 const KEY="ielts-trainer-v1";
 const DEF=()=>({attempts:[],vocab:{},custom:{},seen:{},settings:{target:6.5,module:"academic",examDate:"",goalMin:30,daysWeek:5,remind:"",apiKey:"",model:"claude-sonnet-5-5"},daily:{},updated:0});
 let S=DEF();
-const fixS=()=>{const d=DEF();S.settings=Object.assign(d.settings,S.settings||{});S.daily=S.daily||{};S.custom=S.custom||{};S.seen=S.seen||{};S.vocab=S.vocab||{}};
+const fixS=()=>{const d=DEF();S.settings=Object.assign(d.settings,S.settings||{});S.daily=S.daily||{};S.custom=S.custom||{};S.seen=S.seen||{};S.vocab=S.vocab||{};S.phrases=S.phrases||[]};
 try{const l=JSON.parse(localStorage.getItem(KEY)||"null");if(l)S=Object.assign(DEF(),l)}catch(e){}fixS();
 let REF=null,saveT=null,saving=false,dirty=false,syncState="local";
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flush,1500)}
@@ -543,11 +551,11 @@ function voiceStart(h){
 async function voiceStop(){if(DICT){try{await DICT.stop()}catch(e){}return}if(!SRP)return;srActive=false;try{await SRP.stop()}catch(e){}await new Promise(r=>setTimeout(r,300));if(srLast){const t=srLast;srLast="";srH&&srH.final&&srH.final(t)}}
 /* AI: Claude in the artifact, or the user's own API key in the Android app */
 const aiOn=()=>!!SAMPLE||(IS_APP&&!!S.settings.apiKey);
-async function askJSON(prompt,tier="default"){
+async function askJSON(prompt,tier="default",mdl){
  if(SAMPLE)return SAMPLE.json(prompt,{modelTier:tier});
  if(IS_APP&&S.settings.apiKey){
   const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":S.settings.apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-   body:JSON.stringify({model:S.settings.model||"claude-sonnet-5-5",max_tokens:4000,messages:[{role:"user",content:prompt+"\nRespond with the JSON object only."}]})});
+   body:JSON.stringify({model:mdl||S.settings.model||"claude-sonnet-5-5",max_tokens:4000,messages:[{role:"user",content:prompt+"\nRespond with the JSON object only."}]})});
   if(!r.ok)throw{code:r.status===429?"rate_limited":r.status===401?"bad_key":"api_error"};
   const j=await r.json();const txt=(j.content||[]).map(c=>c.text||"").join("");const a=txt.indexOf("{"),b=txt.lastIndexOf("}");if(a<0)throw{code:"api_error"};return JSON.parse(txt.slice(a,b+1))}
  throw{code:"no_ai"}}
@@ -788,10 +796,10 @@ function toast(msg){const t=document.createElement("div");t.textContent=msg;t.st
 
 /* ===================== VIEWS ===================== */
 const view=$("#view");let curView="",handle=null;
-function cleanup(){stopSpeak();if(handle&&handle.cleanup)handle.cleanup();handle=null;if(DICT){try{Promise.resolve(DICT.stop()).catch(()=>{})}catch(e){}}else if(srActive)voiceStop();dictTarget=null;clearInterval(mockTimer)}
-function render(){cleanup();const h=(location.hash||"#inicio").slice(1);const v=["inicio","hoy","reading","listening","writing","speaking","vocabulario","simulacro"].includes(h)?h:"inicio";curView=v;
+function cleanup(){TUT=null;stopSpeak();if(handle&&handle.cleanup)handle.cleanup();handle=null;if(DICT){try{Promise.resolve(DICT.stop()).catch(()=>{})}catch(e){}}else if(srActive)voiceStop();dictTarget=null;clearInterval(mockTimer)}
+function render(){cleanup();const h=(location.hash||"#inicio").slice(1);const v=["inicio","hoy","tutor","reading","listening","writing","speaking","vocabulario","simulacro"].includes(h)?h:"inicio";curView=v;
  $$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));
- ({inicio:vHome,hoy:vToday,vocabulario:vVocab,simulacro:vMock}[v]||vSection)(v);window.scrollTo(0,0)}
+ ({inicio:vHome,hoy:vToday,tutor:vTutor,vocabulario:vVocab,simulacro:vMock}[v]||vSection)(v);window.scrollTo(0,0)}
 window.addEventListener("hashchange",render);
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest('a[href^="#"]');if(l&&l.getAttribute("href")===(location.hash||"#inicio")){e.preventDefault();render()}});
 
@@ -810,7 +818,8 @@ function vHome(){
  <div class="ruler"><div class="scale"><span></span><div class="ticks">${[1,2,3,4,5,6,7,8,9].map(n=>`<span>${n}</span>`).join("")}</div></div>
  ${secs.map((s,i)=>`<div class="row"><b>${SECS[s].name}</b><div class="track"><div class="fill" style="width:${bands[i]?pos(bands[i]):0}"></div><div class="target" style="left:${pos(tgt)}" title="Meta ${tgt}"></div></div><span class="val">${bands[i]??"—"}</span></div>`).join("")}
  <p class="small mute" style="margin:6px 0 0"><span style="color:var(--red)">┆</span> Tu meta: banda ${tgt}. Estimación con tus últimos 25 ejercicios por sección.</p></div></div></div>
- <div class="grid"><div class="card"><h3>Recomendado ahora</h3><p><b>${TASKS[rec.t].name}</b> <span class="tag">${SECS[TASKS[rec.t].sec].name}</span></p><p class="mute small">${rec.n?`Es tu tarea más floja (${Math.round(rec.avg*100)}% en los últimos intentos).`:"Todavía no la has practicado."}</p><div class="actions"><button class="btn primary" data-rec>Practicar</button><a class="btn" href="#simulacro">Hacer simulacro</a></div></div>
+ <div class="grid"><div class="card" style="display:flex;gap:14px;align-items:flex-start">${NOVA(56)}<div><h3>Tutor de conversación</h3><p class="small mute">Habla en inglés con Nova y recibe correcciones en voz alta. Con internet conversa libremente con IA; sin internet, con conversaciones guiadas.</p><a class="btn primary" href="#tutor">Practicar conversación</a></div></div>
+ <div class="card"><h3>Recomendado ahora</h3><p><b>${TASKS[rec.t].name}</b> <span class="tag">${SECS[TASKS[rec.t].sec].name}</span></p><p class="mute small">${rec.n?`Es tu tarea más floja (${Math.round(rec.avg*100)}% en los últimos intentos).`:"Todavía no la has practicado."}</p><div class="actions"><button class="btn primary" data-rec>Practicar</button><a class="btn" href="#simulacro">Hacer simulacro</a></div></div>
  <div class="card"><h3>Actividad · últimos 14 días</h3><p class="small mute">${S.attempts.length} ejercicios en total · racha de ${streak} ${streak===1?"día":"días"}</p><div class="bars">${days.map(n=>`<div class="${n?"":"z"}" style="height:${Math.max(4,n/mx*100)}%" title="${n} ejercicios"></div>`).join("")}</div></div>
  <div class="card"><h3>Plan de hoy</h3>${(()=>{const P=todayPlan(),m=minsOn(dKey(Date.now()));return`<div style="display:flex;gap:14px;align-items:center"><div style="flex:none">${ring(m/P.goal,84)}</div><p style="margin:0"><b>${Math.round(m)} de ${P.goal} min</b><br><span class="small mute">${P.items.filter(x=>x.done).length}/${P.items.length} ejercicios · racha ${goalStreak()}</span></p></div>`})()}<div class="actions"><a class="btn primary" href="#hoy">Ir al plan</a></div><label class="small" style="display:block;margin-top:10px">Banda meta <select data-tg>${[5,5.5,6,6.5,7,7.5,8,8.5].map(b=>`<option ${b===tgt?"selected":""}>${b}</option>`).join("")}</select></label><p class="small mute" style="margin-top:6px">${cd||"Añade la fecha del examen en el plan de hoy."}</p></div></div>
  <div class="card"><h2>Formato del examen</h2><p class="mute small">≈2 h 45 min. Listening, Reading y Writing el mismo día y sin descanso; el Speaking puede ser el mismo día o hasta 7 días antes o después. Desde mediados de 2026 se presenta en computador (en algunos países puedes escribir el Writing a mano). La banda global es el promedio de las cuatro secciones, redondeado al medio punto.</p><div class="scroll"><table class="stack"><thead><tr><th>Sección</th><th>Contenido</th><th>Tiempo</th><th>Preguntas</th></tr></thead><tbody>${secs.map(s=>`<tr><td><b>${SECS[s].name}</b></td><td>${esc(SECS[s].desc)}</td><td class="n">${SECS[s].time}</td><td class="n">${SECS[s].items}</td></tr>`).join("")}</tbody></table></div>
@@ -844,9 +853,185 @@ function startPractice(t,item,plan){cleanup();curView="practice";const T=TASKS[t
   $("[data-res]").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"})}};
  handle=RUN[t]($("[data-run]"),item,ctx);window.scrollTo(0,0)}
 
+/* ===================== TUTOR (conversation partner) ===================== */
+const NOVA=(s=72)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 14h60a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14H44l-16 12v-12h-8A14 14 0 0 1 6 68V28a14 14 0 0 1 14-14z" fill="var(--blue)"/><circle cx="36" cy="44" r="7" fill="#fff"/><circle cx="64" cy="44" r="7" fill="#fff"/><circle cx="37.5" cy="45" r="3.4" fill="var(--blued)"/><circle cx="65.5" cy="45" r="3.4" fill="var(--blued)"/><path d="M36 60q14 11 28 0" stroke="var(--hl)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 40a36 36 0 0 1 72 0" stroke="var(--hl)" stroke-width="5" fill="none"/><rect x="80" y="36" width="9" height="16" rx="4" fill="var(--hl)"/><rect x="11" y="36" width="9" height="16" rx="4" fill="var(--hl)"/></svg>`;
+const G=(say,hint,models,kw,soft)=>({say,hint,models,kw,soft}),O=(say,min,model)=>({say,open:true,min:min||5,models:model?[model]:[]});
+const SCEN=[
+{id:"chat",name:"Conocer a alguien",es:"Charla casual: presentarte, tu trabajo y tus gustos.",ai:"You meet the learner at a friendly social event and make small talk: names, where they are from, work or studies, hobbies, plans.",end:"It was really nice talking to you. Have a great day!",script:[
+G("Hi! I'm Nova. What's your name?","Di tu nombre: My name is…",["My name is Ana.","I'm Ana."],[["name","i'm","i am","call me"]]),
+G("Nice to meet you! Where are you from?","Di de dónde eres.",["I'm from Colombia.","I come from Colombia."],[["from"]]),
+G("Oh, interesting! What do you do?","Di tu trabajo o qué estudias.",["I'm an engineer.","I work as a teacher.","I'm a student."],[["i'm","i am","work","study","student","job"]]),
+G("How long have you been doing that?","Di cuánto tiempo: for … years.",["For five years.","I've been doing it for five years."],[["for","since","years","year","months"]]),
+O("What do you like to do in your free time?",4,"I like hiking and watching movies."),
+O("That sounds fun! Why are you learning English?",6,"I'm learning English because I want to study abroad.")]},
+{id:"restaurant",name:"En un restaurante",es:"Pedir mesa, bebida, comida y la cuenta.",ai:"You are a friendly waiter at a restaurant. Seat the learner, take their drink and food order, check on the meal and bring the bill.",end:"Here's your bill. You can pay at the counter. Thank you for coming!",script:[
+G("Good evening! Welcome to Bella's. How many people?","Una mesa para dos.",["A table for two, please.","Two people, please."],[["two","2","table for"]]),
+G("Right this way. Can I get you something to drink?","Pide una bebida con cortesía.",["Can I have a lemonade, please?","I'd like a glass of water, please."],[["water","juice","coffee","tea","lemonade","soda","beer","wine","coke","milk","drink","glass","bottle","nothing"]],{need:["please","can i","could i","i'd like","i would like","may i","i'll have","i will have"],es:"Para pedir es más cortés usar «Can I have…, please?» o «I'd like…».",model:"Can I have a glass of water, please?"}),
+G("Are you ready to order?","Pide un plato.",["Yes, I'd like the chicken salad, please.","I'll have the steak, please."],[["i'd like","i would like","i'll have","i will have","can i have","could i have","i want","steak","chicken","salad","pasta","burger","fish","soup","pizza","rice"]],{need:["please","can i","could i","i'd like","i would like","may i","i'll have","i will have"],es:"Para pedir es más cortés usar «Can I have…, please?» o «I'd like…».",model:"I'd like the steak, please."}),
+G("Great choice. How would you like it cooked?","Término medio.",["Medium, please.","Well done, please."],[["medium","rare","well done","well-done"]]),
+G("Is everything okay with your meal?","Di que está delicioso.",["Yes, it's delicious, thank you.","Everything is great, thanks."],[["delicious","great","good","fine","perfect","excellent","tasty"]]),
+O("Would you like any dessert?",3,"No, thank you. Could we have the bill, please?")]},
+{id:"airport",name:"Migración en el aeropuerto",es:"Responder al oficial de inmigración.",ai:"You are an immigration officer at an airport in an English-speaking country. Ask the usual questions: passport, purpose of the visit, length of stay, accommodation, items to declare. Be polite but formal.",end:"Thank you. Enjoy your stay.",script:[
+G("Good morning. May I see your passport, please?","Entrégalo: «Here you are».",["Here you are.","Sure, here it is."],[["here"]]),
+G("What is the purpose of your visit?","Turismo, negocios o estudios.",["I'm here on vacation.","I'm here for business.","I'm here to study."],[["vacation","holiday","tourism","business","study","conference","visit","work","tourist"]]),
+G("How long are you planning to stay?","Dos semanas.",["For two weeks.","I'm staying for ten days."],[["for","days","weeks","week","month","months"]]),
+G("Where will you be staying?","En un hotel en el centro.",["At a hotel downtown.","I'm staying with a friend."],[["hotel","friend","apartment","house","airbnb","staying","family"]]),
+G("Do you have anything to declare?","No, nada.",["No, I have nothing to declare.","No, nothing."],[["no","nothing"]])]},
+{id:"job",name:"Entrevista de trabajo",es:"Preguntas típicas de una entrevista laboral.",ai:"You are a professional but friendly job interviewer. Ask typical interview questions one at a time (about the learner, motivation, strengths, a challenge, future plans) and react naturally to the answers.",end:"Thank you for your time. We'll be in touch soon.",script:[
+O("Thanks for coming in today. Could you tell me a little about yourself?",12,"I'm an engineer with five years of experience in data analysis."),
+O("Why are you interested in this position?",8,"I'm interested because it matches my experience and I want to keep learning."),
+O("What is your greatest strength?",6,"My greatest strength is that I'm very organized."),
+O("Can you tell me about a challenge you faced at work?",12,"Last year we had a tight deadline, so I organized the team and we finished on time."),
+O("Where do you see yourself in five years?",8,"In five years, I see myself leading a team in this company."),
+O("Do you have any questions for us?",5,"Yes, what does a typical day look like in this job?")]},
+{id:"hotel",name:"Llegada al hotel",es:"Registrarte y pedir información.",ai:"You are a hotel receptionist. Check the learner in: reservation, number of nights, room preference, breakfast times, any questions.",end:"Enjoy your stay!",script:[
+G("Good afternoon! Do you have a reservation?","Sí, a nombre de García.",["Yes, I have a reservation under the name García."],[["reservation","booking","name"]]),
+G("Perfect. How many nights are you staying?","Tres noches.",["Three nights.","I'm staying for three nights."],[["night","nights"]]),
+G("Would you like a room with a sea view or a city view?","Elige una.",["A sea view, please.","A city view is fine."],[["sea","city","view"]]),
+G("Breakfast is from seven to ten. Do you have any questions?","Pregunta por el wifi.",["What's the wifi password?","Is there wifi in the room?"],[["wifi","wi-fi","password","internet"]]),
+G("Here's your key card. Your room is on the fourth floor.","Agradece.",["Thank you very much.","Thanks a lot."],[["thank","thanks"]])]},
+{id:"directions",name:"Pedir indicaciones",es:"Preguntar cómo llegar y entender instrucciones.",ai:"You are a helpful local person in a city. The learner seems lost. Help them find a place, give simple directions, and chat briefly about the city.",end:"You're welcome. Have a nice trip!",script:[
+G("Hi, you look a little lost. Can I help you?","Pregunta cómo llegar a la estación de tren.",["Yes, how do I get to the train station?","Could you tell me where the train station is?"],[["station"]]),
+G("Sure. Go straight for two blocks, then turn left at the bank. Can you repeat that?","Repite las indicaciones.",["Go straight for two blocks and turn left at the bank."],[["straight"],["left"],["bank"]]),
+O("Exactly! Is it your first time in this city?",3,"Yes, it's my first time here."),
+O("How do you like it so far?",5,"I like it a lot. The people are very friendly."),
+G("Great. The station is about ten minutes on foot. Anything else?","No, gracias.",["No, that's all. Thank you so much!"],[["thank","thanks","no"]])]},
+{id:"shop",name:"De compras",es:"Buscar ropa, tallas y pagar.",ai:"You are a shop assistant in a clothing store. Help the learner find an item, ask about size, how it fits and payment.",end:"Thank you for shopping with us!",script:[
+G("Hi there! Can I help you find something?","Busco una chaqueta.",["Yes, I'm looking for a jacket.","I'm looking for a pair of shoes."],[["looking for","need","want","jacket","shoes","shirt","pants","dress","coat"]],{need:["looking for"],es:"En una tienda lo natural es «I'm looking for…».",model:"I'm looking for a jacket."}),
+G("Sure. What size are you?","Talla mediana.",["I'm a medium.","Medium, please."],[["small","medium","large","size"]]),
+G("Here you go. The fitting rooms are over there. How does it fit?","Te queda un poco grande.",["It's a little too big. Do you have a smaller size?","It fits perfectly."],[["big","small","fits","tight","loose","perfect"]]),
+G("Would you like to pay by card or in cash?","Con tarjeta.",["By card, please.","In cash."],[["card","cash"]])]},
+TUTOR_EXAM];
+/* common errors made by Spanish speakers (offline, rule-based) */
+const BASE={went:"go",did:"do",saw:"see",ate:"eat",made:"make",had:"have",took:"take",came:"come",bought:"buy",was:"be",were:"be",got:"get",said:"say",thought:"think",found:"find"};
+const RULES=[
+[/\bi (?:have|has) (\d+|[a-z]+-?[a-z]*) years\b(?! of| ago| old)/i,m=>`I'm ${m[1]} years old`,"La edad se dice con «to be»: I'm 30 years old."],
+[/\bpeople (is|was)\b/i,m=>`people ${m[1].toLowerCase()==="is"?"are":"were"}`,"«People» es plural: people are / people were."],
+[/\b(i am|i'm) (agree|disagree)\b/i,m=>`I ${m[2].toLowerCase()}`,"«Agree» es un verbo: se dice «I agree», sin «am»."],
+[/\bexplain me\b/i,()=>"explain to me","Con «explain» se usa «to»: explain to me / explain it to me."],
+[/\b(depends?|depending) of\b/i,m=>`${m[1]} on`,"En inglés es «depend on», no «depend of»."],
+[/\b(he|she|it) don't\b/i,m=>`${m[1]} doesn't`,"Con he/she/it se usa «doesn't»."],
+[/\bmore (better|worse|bigger|smaller|easier|cheaper|faster)\b/i,m=>m[1],"El comparativo ya incluye «more»: better, bigger… (no «more better»)."],
+[/\b(didn't|did not) (went|did|saw|ate|made|had|took|came|bought|was|got|said|thought|found)\b/i,m=>`${m[1]} ${BASE[m[2].toLowerCase()]}`,"Después de «didn't» va el verbo en forma base: I didn't go."],
+[/\bsince (\d+|one|two|three|four|five|six|seven|eight|nine|ten|many|several) (years|months|weeks|days|hours)\b/i,m=>`for ${m[1]} ${m[2]}`,"Para una duración se usa «for»: for five years. «Since» va con un momento: since 2020."],
+[/\bmake (a|the) question\b/i,m=>`ask ${m[1]} question`,"Las preguntas se «ask», no se «make»."],
+[/\b(in|on) the weekend\b/i,m=>m[1].toLowerCase()==="in"?"on the weekend":m[0],"Se dice «on the weekend» (EE. UU.) o «at the weekend» (Reino Unido)."],
+[/\bi have (hungry|thirsty|cold|heat|sleep|fear)\b/i,m=>`I'm ${({heat:"hot",sleep:"sleepy",fear:"scared"})[m[1].toLowerCase()]||m[1]}`,"Hambre, sed, frío, calor, sueño o miedo se dicen con «to be»: I'm hungry."],
+[/\bassist(ed)? (to|at) (the )?(class|classes|meeting|conference|school|university|event)/i,m=>`attend${m[1]?"ed":""} ${m[3]||""}${m[4]}`,"«Assist» significa ayudar; asistir a un evento es «attend»."],
+[/\bdo you can\b/i,()=>"can you","Con «can» no se usa «do»: Can you…?"],
+[/\bi like very much (\w+)/i,m=>`I really like ${m[1]}`,"El adverbio no va entre el verbo y el objeto: I really like it / I like it very much."],
+[/\b(is|are) more (big|cheap|fast|easy|small|old|young|hot|cold|nice)\b/i,m=>`${m[1]} ${({big:"bigger",cheap:"cheaper",fast:"faster",easy:"easier",small:"smaller",old:"older",young:"younger",hot:"hotter",cold:"colder",nice:"nicer"})[m[2].toLowerCase()]}`,"Adjetivos cortos forman el comparativo con -er: bigger, cheaper."],
+[/\bi am (boring|interesting)\b(?= (in|with|of|by))/i,m=>`I'm ${m[1].toLowerCase()==="boring"?"bored":"interested"}`,"Para cómo te sientes usa -ed: I'm bored / I'm interested."],
+[/\bthe (life|nature|society|money|love) (is|are)\b/i,m=>`${m[1]} ${m[2]}`,"En general, sin «the»: Life is…, Nature is…"]];
+function grammarCheck(t){const out=[];for(const[re,fix,es]of RULES){const m=t.match(re);if(m)out.push({said:m[0],better:fix(m),explain_es:es})}return out}
+const tw=s=>words(s).length;
+const kwOK=(t,kw)=>{const s=" "+tN(t)+" ";return kw.every(g=>g.some(k=>s.includes(" "+tN(k)+" ")||s.includes(tN(k))))};
+let TUT=null;
+const tN=s=>String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/[.,;:!?"()]/g," ").replace(/\s+/g," ").trim();
+const TUTOR_SC=sc=>sc.ai;
+function tutorAI(){return aiOn()&&navigator.onLine!==false}
+function vTutor(){const st=S.settings,ai=tutorAI(),mode=st.tutorMode||"auto",ph=(S.phrases||[]);
+ view.innerHTML=`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${NOVA(84)}<div style="flex:1;min-width:220px"><h1 style="margin:0">Tutor de conversación</h1><p class="mute" style="margin:.3em 0 0">Habla en inglés con Nova. Te responde en voz alta y te corrige mientras conversan.</p></div><span class="tag" style="font-size:14px;padding:6px 12px">${mode==="guided"||(mode==="auto"&&!ai)?"Modo guiado · funciona sin internet":"Modo IA · conversación libre"}</span></div>
+ ${!ai&&mode!=="guided"?`<div class="note" style="margin-top:14px">${IS_APP?(S.settings.apiKey?"Sin conexión a internet: se usará el modo guiado.":"Para la conversación libre con IA añade tu clave de API en Plan de hoy › Ajustes. Mientras tanto, usa el modo guiado (sin internet)."):"La IA no está disponible en esta vista; se usará el modo guiado."}</div>`:""}
+ <div class="card" style="margin-top:16px"><h3>1. Elige una situación</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px">${SCEN.map(s=>`<button class="opt scen" data-sc="${s.id}" style="display:block;text-align:left"><b>${esc(s.name)}</b><br><span class="small mute">${esc(s.es)}</span></button>`).join("")}</div>
+ <h3 style="margin-top:20px">2. Ajustes</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))">
+ <label class="small">Tu nivel<br><select data-ts="tutorLevel">${[["basic","Básico (A2)"],["intermediate","Intermedio (B1–B2)"],["advanced","Avanzado (C1)"]].map(([v,l])=>`<option value="${v}" ${(st.tutorLevel||"intermediate")===v?"selected":""}>${l}</option>`).join("")}</select></label>
+ <label class="small">Correcciones<br><select data-ts="tutorCorr">${[["speak","Habladas y escritas, en cada turno"],["text","Solo escritas, en cada turno"],["end","Todas al final (sin interrumpir)"]].map(([v,l])=>`<option value="${v}" ${(st.tutorCorr||"speak")===v?"selected":""}>${l}</option>`).join("")}</select></label>
+ <label class="small">Modo<br><select data-ts="tutorMode">${[["auto","Automático (IA si hay internet)"],["ai","Siempre IA"],["guided","Siempre guiado (sin internet)"]].map(([v,l])=>`<option value="${v}" ${mode===v?"selected":""}>${l}</option>`).join("")}</select></label>
+ <label class="small">Velocidad de la voz<br><select data-ts="tutorRate">${[[".85","Lenta"],["1","Normal"],["1.15","Rápida"]].map(([v,l])=>`<option value="${v}" ${String(st.tutorRate||"1")===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
+ <div class="actions"><button class="btn primary" data-go disabled>Elige una situación</button></div></div>
+ ${IS_APP?`<details class="card"><summary>Para usar el dictado sin internet</summary><p class="small">Descarga el inglés para reconocimiento de voz sin conexión en los ajustes de voz de Google del teléfono (suele estar en Ajustes › Google › Servicios de la cuenta o Configuración › Voz › Reconocimiento sin conexión). La voz del tutor usa los datos de texto a voz en inglés del teléfono.</p></details>`:""}
+ <div class="card"><h3>Frases para repasar <span class="tag">${ph.length}</span></h3>${ph.length?`<p class="small mute">Tus correcciones guardadas. Escúchalas y repítelas hasta decirlas bien.</p>${ph.slice().reverse().map((p,ri)=>{const i=ph.length-1-ri;return`<div class="q" data-pi="${i}"><p style="margin:0"><span style="color:var(--red);text-decoration:line-through">${esc(p.said)}</span> → <b style="color:var(--ok)">${esc(p.better)}</b>${p.ok?` <span class="tag">dicha bien ${p.ok}×</span>`:""}</p><p class="small mute" style="margin:2px 0 6px">${esc(p.explain_es||"")}</p><div class="actions" style="margin-top:0">${canAudio()?`<button class="btn" data-pp="${i}" style="min-height:38px">${ICON.spk}Escuchar</button>`:""}<button class="btn" data-pr="${i}" style="min-height:38px">${ICON.mic}Practicar</button><button class="btn" data-pd="${i}" style="min-height:38px">Quitar</button></div><div data-pbox></div></div>`}).join("")}`:`<p class="small mute">Aquí aparecerán las frases que Nova te corrija.</p>`}</div>`;
+ let sel=null;$$("[data-sc]").forEach(b=>b.onclick=()=>{$$("[data-sc]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=b.dataset.sc;const g=$("[data-go]");g.disabled=false;g.textContent="Empezar conversación"});
+ $("[data-go]").onclick=()=>sel&&startTutor(sel);
+ $$("[data-ts]").forEach(s=>s.onchange=()=>{S.settings[s.dataset.ts]=s.value;save();if(s.dataset.ts==="tutorMode"){const k=sel;render();if(k){const b=$(`[data-sc="${k}"]`);b&&b.click()}}});
+ $$("[data-pp]").forEach(b=>b.onclick=()=>speak([{v:0,t:ph[+b.dataset.pp].better}],+S.settings.tutorRate||1).catch(()=>{}));
+ $$("[data-pd]").forEach(b=>b.onclick=()=>{S.phrases.splice(+b.dataset.pd,1);save();render()});
+ $$("[data-pr]").forEach(b=>b.onclick=()=>{const i=+b.dataset.pr,p=ph[i],box=$(`[data-pi="${i}"] [data-pbox]`);box.innerHTML=`<div data-m></div><div class="actions"><button class="btn primary" data-ck>Comprobar</button><span data-r></span></div>`;
+  const mic=micBox($("[data-m]",box),{placeholder:"Di la frase correcta…"});$("[data-ck]",box).onclick=async()=>{if(mic.active)await mic.stop();const d=lcsDiff(p.better,mic.text);if(d.score>=.8){p.ok=(p.ok||0)+1;save()}$("[data-r]",box).innerHTML=`<span class="diff">${d.html}</span> · ${d.score>=.8?"<b style='color:var(--ok)'>¡Bien dicho!</b>":"Inténtalo otra vez"}`}});
+}
+function startTutor(id){cleanup();curView="practice";const sc=SCEN.find(s=>s.id===id);const m=S.settings.tutorMode||"auto";
+ const mode=m==="guided"?"guided":m==="ai"?"ai":tutorAI()?"ai":"guided";
+ TUT={sc,mode,turns:[],corr:[],step:0,okc:0,t0:Date.now(),script:typeof sc.script==="function"?sc.script():sc.script,busy:false,done:false};
+ view.innerHTML=`<div class="ph"><a class="btn" href="#tutor" data-back>← Tutor</a><h2>${esc(sc.name)}</h2><span class="tag">${mode==="ai"?"Modo IA":"Modo guiado"}</span></div>
+ <div class="card chatwrap"><div class="chat" data-chat aria-live="polite"></div></div>
+ <div class="card"><div data-in></div><div class="actions"><button class="btn primary" data-send>Enviar respuesta</button>${mode==="guided"?`<button class="btn" data-hint>¿Qué digo?</button>`:""}<button class="btn" data-again ${canAudio()?"":"hidden"}>${ICON.spk}Repetir lo último</button><span style="flex:1"></span><button class="btn" data-end>Terminar</button></div><p class="small mute" data-hintbox></p></div><div data-sum></div>`;
+ TUT.mic=micBox($("[data-in]"),{placeholder:"Habla o escribe tu respuesta en inglés…"});
+ TUT.mic.el.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+ $("[data-send]").onclick=send;$("[data-end]").onclick=()=>finishTutor(false);
+ $("[data-again]").onclick=()=>{const last=[...TUT.turns].reverse().find(t=>t.who==="tutor");if(last)say([{v:0,t:last.text}])};
+ const h=$("[data-hint]");if(h)h.onclick=()=>{const t=TUT.script[TUT.step];$("[data-hintbox]").textContent=t?(t.hint?"Pista: "+t.hint+" ":"")+(t.models&&t.models[0]?"Ejemplo: "+t.models[0]:"Responde con una oración completa y da una razón."):""};
+ if(mode==="ai")aiTurn(null);else guidedSay("")}
+function say(lines){return speak(lines,+S.settings.tutorRate||1).catch(()=>{})}
+function bubble(who,text,extra=""){const c=$("[data-chat]");if(!c)return;const d=document.createElement("div");d.className="msg "+who;d.innerHTML=(who==="tutor"?`<span class="av">${NOVA(34)}</span>`:"")+`<div class="bub2"></div>`;$(".bub2",d).textContent=text;if(extra)d.insertAdjacentHTML("beforeend",extra);c.appendChild(d);d.scrollIntoView({block:"nearest"});return d}
+function corrCard(list,ok){const show=(S.settings.tutorCorr||"speak")!=="end";if(!show||!list.length)return ok?`<div class="cc ok">✓ ¡Bien dicho!</div>`:"";
+ return list.map(c=>`<div class="cc"><span style="color:var(--red);text-decoration:line-through">${esc(c.said)}</span> → <b style="color:var(--ok)">${esc(c.better)}</b><br><span class="small">${esc(c.explain_es||"")}</span></div>`).join("")}
+function addCorr(list){list.forEach(c=>{if(!c||!c.better||!c.said)return;TUT.corr.push(c);S.phrases=S.phrases||[];if(!S.phrases.some(p=>p.better===c.better&&p.said===c.said)){S.phrases.push({said:String(c.said),better:String(c.better),explain_es:String(c.explain_es||""),d:Date.now()});if(S.phrases.length>150)S.phrases.shift()}});save()}
+const spokenTip=c=>c.spoken||`Quick tip: say "${c.better}", instead of "${c.said}".`;
+function lockInput(b){TUT.busy=b;const s=$("[data-send]");if(s)s.disabled=b}
+async function send(){if(!TUT||TUT.busy||TUT.done)return;const mic=TUT.mic;if(mic.active)await mic.stop();const text=mic.text.trim();if(!text)return;
+ mic.el.value="";mic.el.dispatchEvent(new Event("input"));$("[data-hintbox]").textContent="";stopSpeak();
+ const me=bubble("you",text);TUT.turns.push({who:"you",text});
+ if(TUT.mode==="ai")aiTurn(text,me);else guidedAnswer(text,me)}
+const LVL={basic:"A2 (basic): use short, simple sentences and common words",intermediate:"B1-B2 (intermediate): natural everyday English",advanced:"C1 (advanced): rich, idiomatic English and follow-up questions that require longer answers"};
+async function aiTurn(text,me){lockInput(true);const typing=bubble("tutor","…");typing.classList.add("typing");
+ const hist=TUT.turns.map(t=>(t.who==="tutor"?"Nova: ":"Learner: ")+t.text).join("\n");
+ const prompt=`You are Nova, a warm, encouraging English conversation tutor talking with a Spanish-speaking learner. Learner level: ${LVL[S.settings.tutorLevel||"intermediate"]}.
+Scenario: ${TUTOR_SC(TUT.sc)}
+Rules: stay in the scenario; reply in natural spoken English, 1-3 short sentences (max 45 words); usually end with one question to keep the conversation going; never lecture. ${text==null?"Start the conversation now with a greeting and your first question.":"Respond to the learner's last message."}
+Correction: look ONLY at the learner's last message. If it contains a real error (grammar, wrong word, unnatural phrasing), give one correction for the most important error; ignore punctuation, capitalisation, accents and obvious speech-to-text glitches. If it is fine, correction is null.
+Conversation so far:
+${hist||"(no messages yet)"}
+
+Return only JSON: {"reply": string, "correction": null or {"said": "the exact wrong fragment", "better": "the corrected fragment", "explain_es": "one short sentence in Spanish", "spoken": "a short friendly spoken tip in English, e.g. 'Quick tip: we say I'm thirty years old.'"}}`;
+ try{const r=await askJSON(prompt,"quick",S.settings.tutorModel||"claude-haiku-5-5");typing.remove();if(!TUT)return;
+  const reply=String(r.reply||"").trim()||"Could you say that again?";const c=r.correction&&r.correction.better&&r.correction.said?r.correction:null;
+  const rules=text?grammarCheck(text).filter(x=>!c||tN(x.said)!==tN(c.said)).slice(0,c?0:1):[];const cs=c?[c]:rules;
+  if(me&&text){me.insertAdjacentHTML("beforeend",corrCard(cs,false));addCorr(cs);if(!cs.length)TUT.okc++}
+  bubble("tutor",reply);TUT.turns.push({who:"tutor",text:reply});lockInput(false);
+  const lines=[];if(cs.length&&(S.settings.tutorCorr||"speak")==="speak")lines.push({v:2,t:spokenTip(cs[0])});lines.push({v:0,t:reply});say(lines)}
+ catch(e){typing.remove();lockInput(false);if(!TUT)return;
+  const d=bubble("tutor",e&&e.code==="rate_limited"?"Estoy recibiendo muchas solicitudes. Espera un momento e inténtalo de nuevo.":"No pude conectarme con la IA.");
+  d.insertAdjacentHTML("beforeend",`<div class="actions" style="margin:6px 0 0 44px"><button class="btn" data-retry>Reintentar</button><button class="btn" data-toguided>Seguir en modo guiado</button></div>`);
+  $("[data-retry]",d).onclick=()=>{d.remove();if(text!=null)TUT.turns.pop();aiTurn(text,me)};
+  $("[data-toguided]",d).onclick=()=>{d.remove();TUT.mode="guided";TUT.step=0;guidedSay("Let's continue with a guided conversation.")}}}
+function guidedSay(prefix){const t=TUT.script[TUT.step];
+ if(!t){const end=TUT.sc.end||"Great job today!";bubble("tutor",end);TUT.turns.push({who:"tutor",text:end});say([{v:0,t:end}]);finishTutor(true);return}
+ const line=(prefix?prefix+" ":"")+t.say;bubble("tutor",line);TUT.turns.push({who:"tutor",text:line});say([{v:0,t:line}])}
+function guidedAnswer(text,me){const t=TUT.script[TUT.step];if(!t)return;
+ const rules=grammarCheck(text);let good=true,cs=rules.slice();
+ if(t.open){if(tw(text)<t.min){good=false;cs.push({said:text,better:t.models[0]||"(Answer with a full sentence and a reason.)",explain_es:`Respuesta muy corta: intenta al menos ${t.min} palabras, con una razón o un ejemplo.`,spoken:t.models[0]?`Try a longer answer, for example: ${t.models[0]}`:"Try to give a longer answer, with a reason."})}}
+ else{const kOK=kwOK(text,t.kw||[]),sim=Math.max(0,...t.models.map(m=>lcsDiff(m,text).score));if(!kOK&&sim<.5){good=false;cs.push({said:text,better:t.models[0],explain_es:"No respondiste lo que se pedía. Una forma de decirlo: «"+t.models[0]+"»",spoken:"You could say: "+t.models[0]})}}
+ let soft="";const cm=S.settings.tutorCorr||"speak";
+ if(good&&t.soft&&!t.soft.need.some(k=>(" "+tN(text)+" ").includes(k))){soft=t.soft;if(cm!=="end")me.insertAdjacentHTML("beforeend",`<div class="cc">Más natural: <b>${esc(soft.model)}</b><br><span class="small">${esc(soft.es)}</span></div>`)}
+ if(good&&!rules.length)TUT.okc++;
+ me.insertAdjacentHTML("beforeend",corrCard(cs,good&&!rules.length&&!soft)+(t.open&&good&&t.models[0]&&(S.settings.tutorCorr||"speak")!=="end"?`<div class="cc small">Otra forma de decirlo: <i>${esc(t.models[0])}</i></div>`:""));addCorr(cs.filter(c=>c.said!==text||!t.open));
+ TUT.step++;const ack=good?["Great!","Nice.","Perfect.","Okay, thanks."][TUT.step%4]:"Okay.";
+ if(soft&&!cs.length&&cm==="speak"){const nxt=TUT.script[TUT.step];if(nxt){const line=ack+" "+nxt.say;bubble("tutor",line);TUT.turns.push({who:"tutor",text:line});say([{v:2,t:"Good! An even more polite way is: "+soft.model},{v:0,t:line}]);return}}
+ if(cs.length&&(S.settings.tutorCorr||"speak")==="speak"){const tip=spokenTip(cs[0]);const nxt=TUT.script[TUT.step];
+  const line=nxt?ack+" "+nxt.say:(TUT.sc.end||"Great job today!");
+  if(nxt){bubble("tutor",line);TUT.turns.push({who:"tutor",text:line});say([{v:2,t:tip},{v:0,t:line}])}else{bubble("tutor",line);TUT.turns.push({who:"tutor",text:line});say([{v:2,t:tip},{v:0,t:line}]);finishTutor(true)}}
+ else guidedSay(ack)}
+async function finishTutor(keep){if(!TUT||TUT.done)return;TUT.done=true;if(!keep)stopSpeak();if(TUT.mic&&TUT.mic.active)await TUT.mic.stop();
+ const you=TUT.turns.filter(t=>t.who==="you").length,dur=Math.round((Date.now()-TUT.t0)/1000);
+ if(you)record("tutor",Math.max(0,Math.min(1,TUT.okc/you)),{dur,sc:TUT.sc.id});
+ $$("[data-send],[data-hint],[data-end]").forEach(b=>b.disabled=true);
+ const box=$("[data-sum]");if(!box)return;const L=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join("");
+ const local=()=>`<p>${you} respuestas · ${TUT.okc} sin errores · ${TUT.corr.length} correcciones · ${Math.max(1,Math.round(dur/60))} min de práctica.</p>`;
+ const corrList=TUT.corr.length?`<h3>Correcciones</h3>${TUT.corr.map(c=>`<div class="cc"><span style="color:var(--red);text-decoration:line-through">${esc(c.said)}</span> → <b style="color:var(--ok)">${esc(c.better)}</b><br><span class="small">${esc(c.explain_es||"")}</span></div>`).join("")}<p class="small mute">Quedaron guardadas en «Frases para repasar».</p>`:"";
+ box.innerHTML=`<div class="card"><div style="display:flex;gap:12px;align-items:center">${NOVA(48)}<h3 style="margin:0">Resumen de la conversación</h3></div>${local()}<div data-ais></div>${corrList}<div class="actions"><button class="btn primary" data-new>Otra conversación</button><a class="btn" href="#tutor">Volver</a></div></div>`;
+ $("[data-new]",box).onclick=()=>startTutor(TUT.sc.id);box.scrollIntoView({block:"nearest"});
+ if(TUT.mode==="ai"&&you>=2&&tutorAI()){const a=$("[data-ais]",box);a.innerHTML=`<p><span class="spin"></span> Nova está preparando tu resumen…</p>`;
+  const hist=TUT.turns.map(t=>(t.who==="tutor"?"Nova: ":"Learner: ")+t.text).join("\n");
+  try{const r=await askJSON(`You are an English tutor. Review this conversation by a Spanish-speaking learner (scenario: ${TUTOR_SC(TUT.sc)}). Write for the learner in Spanish.
+${hist}
+Return only JSON: {"summary_es": "2-3 sentences", "level": "CEFR estimate", "strengths_es": [2-3 items], "tips_es": [2-3 concrete tips], "vocab": [{"en": "useful word or phrase for this situation", "es": "translation"}] (5 items)}`,"quick",S.settings.tutorModel||"claude-haiku-5-5");
+   a.innerHTML=`<p>${esc(r.summary_es)} <span class="tag">Nivel estimado: ${esc(r.level)}</span></p>${r.strengths_es&&r.strengths_es.length?`<h3>Lo que hiciste bien</h3><ul>${L(r.strengths_es)}</ul>`:""}${r.tips_es&&r.tips_es.length?`<h3>Para mejorar</h3><ul>${L(r.tips_es)}</ul>`:""}${r.vocab&&r.vocab.length?`<h3>Vocabulario útil</h3><ul>${r.vocab.map(v=>`<li><b>${esc(v.en)}</b> — ${esc(v.es)}</li>`).join("")}</ul>`:""}`}
+  catch(e){a.innerHTML=""}}}
+
 /* ===================== DAILY PLAN ===================== */
 const distract=v=>{const same=shuffle(VOCAB.filter(x=>x!==v&&x[1]===v[1]&&x[3]!==v[3])),other=shuffle(VOCAB.filter(x=>x!==v&&x[1]!==v[1]));return same.concat(other).slice(0,3).map(x=>x[3])};
-const EST={l1:6,l2:6,l3:7,l4:7,acad:20,gt:12,tfng:5,task1a:20,task1g:20,task2:40,sp1:5,sp2:5,sp3:6,vocabq:5,vocab:5,mock:60};
+const EST={l1:6,l2:6,l3:7,l4:7,acad:20,gt:12,tfng:5,task1a:20,task1g:20,task2:40,sp1:5,sp2:5,sp3:6,vocabq:5,vocab:5,mock:60,tutor:10};
 const dKey=d=>{d=new Date(d);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const minsOn=key=>S.attempts.filter(a=>dKey(a.d)===key).reduce((m,a)=>m+(a.dur!=null?a.dur/60:(EST[a.t]||4)),0);
 const goalOf=key=>(S.daily[key]&&S.daily[key].goal)||+S.settings.goalMin||30;
@@ -901,13 +1086,13 @@ function vToday(){const P=todayPlan(),k=dKey(Date.now()),mins=minsOn(k),goal=P.g
  ${LN?`<label class="small">Recordatorio diario<br><input type="time" data-s="remind" value="${esc(S.settings.remind)}" style="font:16px inherit;min-height:40px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)"></label>`:""}</div>
  <p class="small mute" data-rm>La nueva meta se aplica desde el plan de mañana (o pulsa «Cambiar plan» si aún no empiezas el de hoy).</p>
  ${IS_APP?`<h3 style="margin-top:18px">Corrección con IA (opcional)</h3><p class="small mute">Para que la app evalúe tus textos y entrevistas y genere ejercicios nuevos, pega tu clave de API de Anthropic (console.anthropic.com). Se guarda solo en este teléfono y el uso se cobra a tu cuenta de API.</p>
- <div class="actions"><input type="password" data-k placeholder="sk-ant-…" value="${esc(S.settings.apiKey)}" style="flex:1;min-width:200px;font:16px inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)"><select data-s="model"><option value="claude-sonnet-5-5" ${S.settings.model==="claude-sonnet-5-5"?"selected":""}>Sonnet (recomendado)</option><option value="claude-haiku-5-5" ${S.settings.model==="claude-haiku-5-5"?"selected":""}>Haiku (más económico)</option><option value="claude-opus-5-5" ${S.settings.model==="claude-opus-5-5"?"selected":""}>Opus (más preciso)</option></select><button class="btn" data-ks>Guardar clave</button></div><p class="small" data-km></p>`:""}</div>`;
+ <div class="actions"><input type="password" data-k placeholder="sk-ant-…" value="${esc(S.settings.apiKey)}" style="flex:1;min-width:200px;font:16px inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)"><select data-s="model"><option value="claude-sonnet-5-5" ${S.settings.model==="claude-sonnet-5-5"?"selected":""}>Sonnet (recomendado)</option><option value="claude-haiku-5-5" ${S.settings.model==="claude-haiku-5-5"?"selected":""}>Haiku (más económico)</option><option value="claude-opus-5-5" ${S.settings.model==="claude-opus-5-5"?"selected":""}>Opus (más preciso)</option></select><label class="small">Modelo del tutor<br><select data-s="tutorModel"><option value="claude-haiku-5-5" ${(S.settings.tutorModel||"claude-haiku-5-5")==="claude-haiku-5-5"?"selected":""}>Haiku (rápido y económico)</option><option value="claude-sonnet-5-5" ${S.settings.tutorModel==="claude-sonnet-5-5"?"selected":""}>Sonnet</option></select></label><button class="btn" data-ks>Guardar clave</button></div><p class="small" data-km></p>`:""}</div>`;
  const st=$("[data-start]");if(st)st.onclick=()=>startPlanItem(k,next);
  $$("[data-i]").forEach(b=>b.onclick=()=>startPlanItem(k,+b.dataset.i));
  const rg=$("[data-regen]");if(rg)rg.onclick=()=>{S.daily[k]=makePlan(+S.settings.goalMin||30);save();render()};
  const mo=$("[data-more]");if(mo)mo.onclick=()=>{const extra=makePlan(10).items.slice(1);P.items.push(...extra);P.goal=goal+10;save();render()};
  $$("[data-s]").forEach(inp=>inp.onchange=async()=>{const f=inp.dataset.s;S.settings[f]=["goalMin","daysWeek"].includes(f)?+inp.value:inp.value;save();
-  if(f==="remind"||f==="goalMin"){const msg=await scheduleReminder();if(f==="remind"){$("[data-rm]").textContent=msg;return}}if(f!=="model")render()});
+  if(f==="remind"||f==="goalMin"){const msg=await scheduleReminder();if(f==="remind"){$("[data-rm]").textContent=msg;return}}if(f!=="model"&&f!=="tutorModel")render()});
  const ks=$("[data-ks]");if(ks)ks.onclick=async()=>{S.settings.apiKey=$("[data-k]").value.trim();save();const km=$("[data-km]");if(!S.settings.apiKey){km.textContent="Clave eliminada.";return}km.innerHTML=`<span class="spin"></span> Probando la clave…`;
   try{const r=await askJSON('Return {"ok": true}');km.textContent=r&&r.ok?"Clave válida. La IA ya está activa.":"La clave respondió de forma inesperada."}catch(e){km.textContent=e&&e.code==="bad_key"?"La clave no es válida.":"No se pudo conectar; revisa tu conexión a internet."}}}
 

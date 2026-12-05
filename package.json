@@ -1,6 +1,6 @@
 {
   "name": "ielts-trainer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Entrenador IELTS (Academic y General Training) para Android",
   "scripts": {
     "sync": "cap sync android"
